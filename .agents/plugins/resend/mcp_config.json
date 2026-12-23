@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "resend-mcp": {
+      "url": "https://mcp.resend.com/mcp"
+    }
+  }
+}

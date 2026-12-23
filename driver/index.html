@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Driver Portal | Need Drop Taxi</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <style>
+    :root {
+      --yellow: #FFC800;
+      --yellow-dark: #eab308;
+      --navy: #111827;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #64748B;
+      --green: #16a34a;
+      --blue: #2563eb;
+      --orange: #ea580c;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+    .drv-hdr {
+      position: sticky; top: 0; z-index: 30; background: var(--navy); color: #fff;
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 2px 10px rgba(15,23,42,0.12);
+    }
+    .drv-hdr-brand { display: flex; align-items: center; gap: 10px; }
+    .drv-hdr-brand img { height: 28px; background: #fff; padding: 3px 6px; border-radius: 6px; }
+    .drv-wrap { max-width: 680px; margin: 0 auto; padding: 16px 14px 48px; }
+    .drv-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(15,23,42,0.05);
+    }
+    .drv-input {
+      width: 100%; padding: 12px 14px; border: 1.5px solid #cbd5e1; border-radius: 12px;
+      font-size: 15px; outline: none; background: #fff;
+    }
+    .drv-input:focus { border-color: var(--yellow-dark); }
+    .drv-btn-y {
+      width: 100%; padding: 13px 16px; border: none; border-radius: 12px;
+      background: var(--yellow); color: var(--navy); font-size: 15px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .drv-btn-g {
+      width: 100%; padding: 13px 16px; border: none; border-radius: 12px;
+      background: var(--green); color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .drv-btn-b {
+      width: 100%; padding: 13px 16px; border: none; border-radius: 12px;
+      background: var(--blue); color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .drv-btn-o {
+      padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 12px;
+      background: #fff; color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .drv-tabs { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; }
+    .drv-tab {
+      padding: 8px 16px; border-radius: 9999px; border: 1px solid var(--border); background: #fff;
+      color: #475569; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .drv-tab.active { background: var(--yellow); border-color: var(--yellow); color: var(--navy); }
+    .drv-badge {
+      display: inline-block; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 800;
+    }
+    .b-conf { background: #dcfce7; color: #15803d; }
+    .b-prog { background: #dbeafe; color: #1d4ed8; }
+    .b-comp { background: #ede9fe; color: #6d28d9; }
+    .b-canc { background: #fee2e2; color: #b91c1c; }
+    .drv-act-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .drv-route { position: relative; display: grid; gap: 10px; margin: 12px 0; }
+    .drv-route-pt { position: relative; display: flex; align-items: flex-start; gap: 10px; font-size: 14px; }
+    .drv-dot-g { width: 10px; height: 10px; border-radius: 50%; background: var(--green); margin-top: 4px; flex-shrink: 0; position: relative; z-index: 1; }
+    .drv-dot-r { width: 10px; height: 10px; border-radius: 50%; background: #dc2626; margin-top: 4px; flex-shrink: 0; position: relative; z-index: 1; }
+    .drv-dotted { position: absolute; left: 4px; top: 14px; bottom: -14px; border-left: 2px dotted #cbd5e1; }
+    .drv-fare-box {
+      background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 12px;
+      margin-top: 12px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .drv-toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff;
+      padding: 10px 18px; border-radius: 9999px; font-size: 13px; font-weight: 700; display: none; z-index: 50;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <header class="drv-hdr">
+    <div class="drv-hdr-brand">
+      <img src="/_astro/new-ndt-logo.CtGCGo4n_1vYPiX.svg" alt="Need Drop Taxi" />
+      <span style="font-size:14px;font-weight:800;">Driver Portal</span>
+    </div>
+    <button id="drv-signout" type="button" style="display:none;background:rgba(255,255,255,0.12);border:none;color:#fff;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">Sign Out</button>
+  </header>
+
+  <main class="drv-wrap">
+    <!-- Login View -->
+    <section id="drv-login-view" style="display:none;">
+      <div class="drv-card" style="padding:24px 20px;margin-top:24px;">
+        <div style="text-align:center;margin-bottom:18px;">
+          <img src="/images/ndt-icon-logo.png" alt="Need Drop Taxi" style="height:52px;margin:0 auto 10px;display:block;" />
+          <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;">Driver Sign In</h1>
+          <p style="margin:0;font-size:13px;color:var(--muted);">View your assigned rides, pickup map, and collect balance.</p>
+        </div>
+        <div style="display:grid;gap:12px;">
+          <input id="drv-email" type="email" class="drv-input" placeholder="Driver Email Address" autocomplete="email" />
+          <input id="drv-pass" type="password" class="drv-input" placeholder="Password" autocomplete="current-password" />
+          <div id="drv-login-err" style="display:none;color:#dc2626;font-size:12.5px;font-weight:600;background:#fef2f2;padding:8px 12px;border-radius:8px;"></div>
+          <button id="drv-login-btn" type="button" class="drv-btn-y">Sign In &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- App View -->
+    <section id="drv-app-view" style="display:none;">
+      <div class="drv-card" style="background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);border-color:#fde68a;">
+        <div style="font-size:12px;color:#92400e;font-weight:700;">Welcome, Driver</div>
+        <div id="drv-name" style="font-size:18px;font-weight:800;margin-top:2px;">Driver</div>
+        <div id="drv-meta" style="font-size:12.5px;color:#475569;margin-top:2px;"></div>
+      </div>
+
+      <div id="drv-unlinked" class="drv-card" style="display:none;border-color:#fecaca;background:#fef2f2;color:#991b1b;font-size:13px;line-height:1.5;"></div>
+
+      <div class="drv-tabs">
+        <button class="drv-tab active" data-tab="ACTIVE">Active Trips</button>
+        <button class="drv-tab" data-tab="COMPLETED">Completed</button>
+        <button class="drv-tab" data-tab="ALL">All Assigned</button>
+      </div>
+
+      <div id="drv-trips-list"></div>
+    </section>
+  </main>
+
+  <div id="drv-toast" class="drv-toast"></div>
+
+  <script src="/assets/supabase-config.js"></script>
+  <script src="/assets/supabase-client.js?v=20261220" defer></script>
+  <script>
+    (function() {
+      var currentDriver = null;
+      var assignedTrips = [];
+      var activeTab = 'ACTIVE';
+
+      function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+      function inr(n) { return '&#8377;' + Number(n || 0).toLocaleString('en-IN'); }
+      function norm(b) { return String(b.booking_status || 'CONFIRMED').toUpperCase(); }
+      function toast(msg) {
+        var el = document.getElementById('drv-toast');
+        el.textContent = msg;
+        el.style.display = 'block';
+        setTimeout(function() { el.style.display = 'none'; }, 3000);
+      }
+
+      function badgeCls(s) {
+        if (s.indexOf('CANCEL') !== -1) return 'b-canc';
+        if (s.indexOf('COMPLET') !== -1) return 'b-comp';
+        if (s.indexOf('PROG') !== -1 || s.indexOf('START') !== -1) return 'b-prog';
+        return 'b-conf';
+      }
+
+      function renderTrips() {
+        var listEl = document.getElementById('drv-trips-list');
+        var list = assignedTrips.filter(function(b) {
+          var s = norm(b);
+          if (activeTab === 'ACTIVE') return s !== 'COMPLETED' && s !== 'CANCELLED';
+          if (activeTab === 'COMPLETED') return s === 'COMPLETED';
+          return true;
+        });
+
+        if (!list.length) {
+          listEl.innerHTML = '<div class="drv-card" style="text-align:center;color:var(--muted);padding:32px 16px;font-size:14px;">No trips in this tab yet.</div>';
+          return;
+        }
+
+        listEl.innerHTML = list.map(function(b) {
+          var s = norm(b);
+          var mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(b.pickup_address || b.pickup_location || '');
+          var mobDigits = String(b.customer_mobile || '').replace(/\D/g, '');
+          if (mobDigits.length === 10) mobDigits = '91' + mobDigits;
+          var waUrl = mobDigits ? 'https://wa.me/' + mobDigits + '?text=' + encodeURIComponent('Hello ' + b.customer_name + ', I am your Need Drop Taxi driver for Booking Ref: ' + b.booking_ref + '.') : '';
+
+          var actionBtn = '';
+          if (s === 'CONFIRMED') {
+            actionBtn = '<button type="button" class="drv-btn-b drv-status-btn" data-ref="' + esc(b.booking_ref) + '" data-next="IN_PROGRESS" style="margin-top:12px;">Start Trip</button>';
+          } else if (s === 'IN_PROGRESS') {
+            actionBtn = '<button type="button" class="drv-btn-g drv-status-btn" data-ref="' + esc(b.booking_ref) + '" data-next="COMPLETED" style="margin-top:12px;">Mark Trip Completed</button>';
+          } else if (s === 'COMPLETED') {
+            actionBtn = '<div style="margin-top:12px;text-align:center;font-size:12.5px;font-weight:700;color:#6d28d9;background:#ede9fe;padding:9px;border-radius:10px;">Trip Completed' + (b.completed_at ? ' &bull; ' + new Date(b.completed_at).toLocaleString('en-IN') : '') + '</div>';
+          }
+
+          return '<div class="drv-card">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid #f1f5f9;">' +
+              '<div><div style="font-size:15px;font-weight:800;">' + esc(b.booking_ref) + '</div><div style="font-size:12px;color:var(--muted);">' + esc(b.departure_date) + ' &bull; ' + esc(b.pickup_time) + '</div></div>' +
+              '<span class="drv-badge ' + badgeCls(s) + '">' + esc(s.replace('_',' ')) + '</span>' +
+            '</div>' +
+            '<div class="drv-route">' +
+              '<div class="drv-route-pt">' + (b.drop_location ? '<span class="drv-dotted"></span>' : '') + '<span class="drv-dot-g"></span><div><div style="font-size:11px;color:var(--muted);">Pickup Location</div><strong>' + esc(b.pickup_location) + '</strong><div style="font-size:12.5px;color:#475569;margin-top:2px;">' + esc(b.pickup_address || '') + '</div></div></div>' +
+              (b.drop_location ? '<div class="drv-route-pt"><span class="drv-dot-r"></span><div><div style="font-size:11px;color:var(--muted);">Drop Destination</div><strong>' + esc(b.drop_location) + '</strong></div></div>' : '') +
+            '</div>' +
+            '<div style="font-size:13px;color:#334155;padding:8px 0;border-top:1px dashed #e2e8f0;"><strong>Passenger:</strong> ' + esc(b.customer_name) + ' &bull; ' + esc(b.customer_mobile) + '</div>' +
+            '<div class="drv-fare-box">' +
+              '<div><div style="font-size:11px;color:#92400e;font-weight:700;">Balance to Collect</div><div style="font-size:11.5px;color:#64748b;">Total: ' + inr(b.total_fare) + ' | Advance Paid: ' + inr(b.paid_amount) + '</div></div>' +
+              '<div style="font-size:20px;font-weight:800;color:var(--orange);">' + inr(b.balance_amount) + '</div>' +
+            '</div>' +
+            '<div class="drv-act-row">' +
+              '<a href="' + mapsUrl + '" target="_blank" rel="noopener" class="drv-btn-o" style="border-color:#2563eb;color:#1d4ed8;">Open Pickup Map</a>' +
+              '<a href="tel:' + esc(b.customer_mobile) + '" class="drv-btn-o">Call Passenger</a>' +
+            '</div>' +
+            (waUrl ? '<a href="' + waUrl + '" target="_blank" rel="noopener" class="drv-btn-o" style="width:100%;margin-top:8px;border-color:#16a34a;color:#15803d;">WhatsApp Passenger</a>' : '') +
+            actionBtn +
+          '</div>';
+        }).join('');
+
+        listEl.querySelectorAll('.drv-status-btn').forEach(function(btn) {
+          btn.addEventListener('click', async function() {
+            var ref = this.getAttribute('data-ref');
+            var next = this.getAttribute('data-next');
+            var b = assignedTrips.find(function(x) { return x.booking_ref === ref; });
+            if (!b) return;
+            var label = next === 'COMPLETED' ? 'Mark this trip as COMPLETED?' : 'Start this trip now?';
+            if (!confirm(label)) return;
+            this.disabled = true;
+            this.textContent = 'Updating...';
+            try {
+              var client = await window.NDTSupabase.getClient();
+              var patch = { booking_status: next };
+              if (next === 'IN_PROGRESS') patch.started_at = new Date().toISOString();
+              if (next === 'COMPLETED') patch.completed_at = new Date().toISOString();
+              var res = await client.from('bookings').update(patch).eq('booking_ref', ref);
+              if (res.error) throw res.error;
+              Object.assign(b, patch);
+              if (next === 'COMPLETED') {
+                try {
+                  await client.functions.invoke('send-booking-notifications', {
+                    body: {
+                      action: 'trip_completed',
+                      booking_ref: b.booking_ref,
+                      customer_name: b.customer_name,
+                      customer_mobile: b.customer_mobile,
+                      total_fare: b.total_fare,
+                      paid_amount: b.paid_amount,
+                      balance_amount: b.balance_amount
+                    }
+                  });
+                } catch (eSms) { console.warn('Trip completed SMS failed:', eSms); }
+                toast('Trip completed & balance SMS sent!');
+              } else {
+                toast('Trip started!');
+              }
+              renderTrips();
+            } catch (e) {
+              alert('Failed to update status: ' + (e.message || 'Unknown error'));
+              this.disabled = false;
+              this.textContent = next === 'COMPLETED' ? 'Mark Trip Completed' : 'Start Trip';
+            }
+          });
+        });
+      }
+
+      document.querySelectorAll('.drv-tab').forEach(function(tab) {
+        tab.addEventListener('click', function() {
+          document.querySelectorAll('.drv-tab').forEach(function(t) { t.classList.remove('active'); });
+          this.classList.add('active');
+          activeTab = this.getAttribute('data-tab');
+          renderTrips();
+        });
+      });
+
+      document.getElementById('drv-signout').addEventListener('click', async function() {
+        try { await window.NDTSupabase.signOut(); } catch (e) {}
+        window.location.reload();
+      });
+
+      document.getElementById('drv-login-btn').addEventListener('click', async function() {
+        var em = document.getElementById('drv-email').value.trim();
+        var pw = document.getElementById('drv-pass').value;
+        var errEl = document.getElementById('drv-login-err');
+        if (!em || !pw) { errEl.textContent = 'Enter email and password.'; errEl.style.display = 'block'; return; }
+        errEl.style.display = 'none';
+        this.disabled = true; this.textContent = 'Signing in...';
+        try {
+          var r = await window.NDTSupabase.signIn({ email: em, password: pw });
+          if (r && r.ok) {
+            boot();
+          } else {
+            errEl.textContent = (r && r.error) || 'Invalid credentials.';
+            errEl.style.display = 'block';
+            this.disabled = false; this.textContent = 'Sign In →';
+          }
+        } catch (e) {
+          errEl.textContent = e.message || 'Login error.';
+          errEl.style.display = 'block';
+          this.disabled = false; this.textContent = 'Sign In →';
+        }
+      });
+
+      async function boot() {
+        var sb = window.NDTSupabase;
+        if (!sb || !sb.isConfigured()) {
+          document.getElementById('drv-login-view').style.display = 'block';
+          return;
+        }
+        var client = await sb.getClient();
+        var sess = await client.auth.getSession();
+        var user = (sess && sess.data && sess.data.session && sess.data.session.user) || null;
+        if (!user) {
+          document.getElementById('drv-login-view').style.display = 'block';
+          document.getElementById('drv-app-view').style.display = 'none';
+          document.getElementById('drv-signout').style.display = 'none';
+          return;
+        }
+        document.getElementById('drv-login-view').style.display = 'none';
+        document.getElementById('drv-app-view').style.display = 'block';
+        document.getElementById('drv-signout').style.display = 'inline-block';
+
+        var dRes = await client.from('drivers').select('*').eq('user_id', user.id).maybeSingle();
+        if (dRes.data) {
+          currentDriver = dRes.data;
+          document.getElementById('drv-name').textContent = currentDriver.full_name;
+          document.getElementById('drv-meta').textContent = (currentDriver.vehicle_model || '') + (currentDriver.vehicle_number ? ' • ' + currentDriver.vehicle_number : '') + ' • ' + (currentDriver.mobile || '');
+          document.getElementById('drv-unlinked').style.display = 'none';
+          var bRes = await client.from('bookings').select('*').eq('driver_id', currentDriver.id).order('departure_date', { ascending: true });
+          assignedTrips = (!bRes.error && Array.isArray(bRes.data)) ? bRes.data : [];
+        } else {
+          document.getElementById('drv-name').textContent = user.email;
+          document.getElementById('drv-unlinked').innerHTML = 'This login (<strong>' + esc(user.email) + '</strong>) is not linked to a driver profile yet. Ask the Super Admin to link your User ID (<code>' + esc(user.id) + '</code>) in <code>public.drivers</code>.';
+          document.getElementById('drv-unlinked').style.display = 'block';
+          assignedTrips = [];
+        }
+        renderTrips();
+      }
+
+      window.addEventListener('DOMContentLoaded', boot);
+    })();
+  </script>
+</body>
+</html>

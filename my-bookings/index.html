@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>My Bookings & Account | Need Drop Taxi</title>
+<meta content="View your Need Drop Taxi bookings, payment receipts, and account details." name="description"/>
+<link href="/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="/_astro/about.DPn-mEz4.css" rel="stylesheet"/>
+<style>
+  * { box-sizing: border-box; }
+  html, body { background: #f8fafc; font-family: system-ui, -apple-system, sans-serif; margin: 0; color: #111827; overflow-x: hidden; max-width: 100vw; }
+  .ndt-btn-primary { width: 100%; padding: 12px 20px; border: none; border-radius: 9999px; background: linear-gradient(135deg, #facc15 0%, #f59e0b 100%); color: #111827; font-size: 14px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 16px -4px rgba(245, 158, 11, 0.4); transition: transform .15s, filter .15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; white-space: nowrap; }
+  .ndt-btn-primary:hover { filter: brightness(1.03); transform: translateY(-1px); }
+  .mb-shell { padding: 84px 16px 88px; max-width: 1280px; width: 100%; margin: 0 auto; min-height: 100vh; overflow-x: hidden; }
+  .mb-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; align-items: start; width: 100%; }
+  .mb-layout > * { min-width: 0; max-width: 100%; }
+  .mb-sidebar { background: #fff; border: 1px solid #e5e7eb; border-radius: 18px; padding: 14px; position: sticky; top: 84px; box-shadow: 0 2px 12px rgba(0,0,0,.04); }
+  .mb-nav-btn { width: 100%; display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 12px; border: none; background: transparent; color: #374151; font-size: 14px; font-weight: 600; cursor: pointer; text-align: left; transition: all .15s; margin-bottom: 4px; }
+  .mb-nav-btn:hover { background: #f8fafc; color: #111827; }
+  .mb-nav-btn.active { background: #facc15; color: #111827; font-weight: 800; box-shadow: 0 4px 12px -2px rgba(250, 204, 21, .45); }
+  .mb-nav-signout { color: #dc2626; margin-top: 16px; border-top: 1px solid #f1f5f9; padding-top: 14px; border-radius: 0; }
+  .mb-nav-signout:hover { background: #fef2f2; color: #b91c1c; border-radius: 12px; }
+  .mb-welcome { background: linear-gradient(125deg, #ffffff 0%, #fffbeb 55%, #fef3c7 100%); border: 1px solid #fde68a; border-radius: 20px; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; position: relative; overflow: hidden; box-shadow: 0 4px 16px -4px rgba(245, 158, 11, .12); width: 100%; min-width: 0; }
+  .mb-welcome-right { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+  .mb-welcome-actions { display: flex; flex-direction: column; gap: 8px; min-width: 170px; }
+  .mb-welcome-car { width: 96px; height: 56px; object-fit: contain; border-radius: 10px; background: rgba(255,255,255,.7); padding: 2px; }
+  .mb-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; width: 100%; }
+  .mb-stat-card { border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; border: 1px solid #e5e7eb; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.03); min-width: 0; }
+  .mb-stat-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .mb-tabs-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; width: 100%; min-width: 0; }
+  .mb-tabs-scroll { display: flex; gap: 8px; overflow-x: auto; max-width: 100%; padding-bottom: 2px; scrollbar-width: none; }
+  .mb-tabs-scroll::-webkit-scrollbar { display: none; }
+  .mb-pill-tab { padding: 8px 14px; border-radius: 9999px; border: 1px solid #e5e7eb; background: #fff; color: #4b5563; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: all .15s; flex-shrink: 0; }
+  .mb-pill-tab.active { background: #facc15; border-color: #eab308; color: #111827; box-shadow: 0 2px 8px rgba(250,204,21,.35); }
+  .mb-search-row { display: flex; gap: 8px; align-items: center; width: 100%; max-width: 380px; }
+  .mb-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 18px; padding: 18px; box-shadow: 0 2px 12px rgba(0,0,0,.04); transition: box-shadow .15s; width: 100%; min-width: 0; overflow: hidden; }
+  .mb-card:hover { box-shadow: 0 8px 24px -6px rgba(0,0,0,.08); }
+  .mb-card-desk-grid { display: grid; grid-template-columns: 104px minmax(0,1.25fr) minmax(0,1.25fr) minmax(0,0.85fr) minmax(0,1fr) 32px; gap: 14px; align-items: center; }
+  .mb-card-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #f1f5f9; flex-wrap: wrap; }
+  .mb-act-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .mb-act-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 10px; border: 1px solid #e5e7eb; background: #fff; color: #374151; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; transition: all .15s; white-space: nowrap; }
+  .mb-act-btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .mb-act-wa { color: #15803d; background: #f0fdf4; border-color: #bbf7d0; }
+  .mb-act-wa:hover { background: #dcfce7; }
+  .mb-act-cancel { color: #dc2626; background: #fef2f2; border-color: #fecaca; }
+  .mb-act-cancel:hover { background: #fee2e2; }
+  .mb-badge { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 9999px; display: inline-block; white-space: nowrap; }
+  .mb-b-confirmed { background: #dcfce7; color: #15803d; }
+  .mb-b-completed { background: #ede9fe; color: #6d28d9; }
+  .mb-b-cancelled { background: #fee2e2; color: #b91c1c; }
+  .mb-b-pending { background: #fef3c7; color: #92400e; }
+  .mb-card-mob { display: none; }
+  .mb-mob-nav { display: none; }
+  .mb-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, .58); backdrop-filter: blur(2px); z-index: 10000000; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .mb-modal-backdrop.open { display: flex; }
+  .mb-modal { background: #fff; border-radius: 22px; width: 100%; max-width: 680px; max-height: 90vh; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0,0,0,.28); }
+  .mb-modal.mb-modal-wide { max-width: 1080px; }
+  .mb-modal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #e5e7eb; background: #fff; flex-shrink: 0; }
+  .mb-modal-scroll { padding: 18px 20px; overflow-y: auto; flex: 1; background: #f8fafc; }
+  .mb-modal-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 14px 20px; border-top: 1px solid #e5e7eb; background: #fff; flex-shrink: 0; }
+  .mb-det-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr); gap: 16px; align-items: start; }
+  .mb-det-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.03); }
+  .mb-det-card h4 { margin: 0 0 12px; font-size: 13.5px; font-weight: 800; color: #111827; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .mb-tl-wrap { display: flex; align-items: flex-start; gap: 8px; overflow-x: auto; padding: 6px 2px 2px; }
+  .mb-tl-step { flex: 1; min-width: 120px; display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; }
+  .mb-tl-step:not(:last-child)::after { content: ''; position: absolute; top: 13px; left: calc(50% + 16px); right: calc(-50% + 16px); height: 2px; background: #e5e7eb; }
+  .mb-tl-step.done:not(:last-child)::after { background: #16a34a; }
+  .mb-tl-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; background: #f1f5f9; color: #9ca3af; border: 2px solid #e5e7eb; z-index: 1; }
+  .mb-tl-step.done .mb-tl-dot { background: #dcfce7; color: #15803d; border-color: #16a34a; }
+  .mb-tl-step.cancel .mb-tl-dot { background: #fee2e2; color: #b91c1c; border-color: #dc2626; }
+  .mb-tl-step.pending .mb-tl-dot { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+  .mb-det-btn-pri { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 18px; border-radius: 9999px; border: none; background: #facc15; color: #111827; font-size: 13px; font-weight: 800; cursor: pointer; text-decoration: none; }
+  .mb-det-btn-pri:hover { background: #eab308; }
+  .mb-det-btn-wa { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 16px; border-radius: 9999px; border: 1.5px solid #16a34a; background: #f0fdf4; color: #15803d; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; }
+  .mb-det-btn-out { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 15px; border-radius: 9999px; border: 1.5px solid #d1d5db; background: #fff; color: #374151; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; }
+  .mb-det-btn-red { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 15px; border-radius: 9999px; border: 1.5px solid #fca5a5; background: #fef2f2; color: #dc2626; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; }
+  @media (max-width: 1023px) {
+    .mb-modal-backdrop { padding: 0; align-items: flex-end; }
+    .mb-modal, .mb-modal.mb-modal-wide { max-width: 100%; width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+    .mb-modal-head { padding: 12px 14px; }
+    .mb-modal-head-logo { display: none; }
+    .mb-modal-scroll { padding: 12px; }
+    .mb-modal-foot { padding: 10px 12px max(12px, env(safe-area-inset-bottom)); display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .mb-modal-foot > * { width: 100% !important; box-sizing: border-box; justify-content: center; text-align: center; white-space: nowrap; }
+    .mb-det-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .mb-det-card { padding: 13px; }
+    .mb-tl-wrap { flex-direction: column; gap: 10px; overflow-x: visible; }
+    .mb-tl-step { flex-direction: row; text-align: left; align-items: center; gap: 10px; min-width: 0; width: 100%; }
+    .mb-tl-step:not(:last-child)::after { top: 28px; left: 13px; right: auto; width: 2px; height: 12px; }
+  }
+  .mb-input { width: 100%; min-width: 0; padding: 10px 12px; border: 1.5px solid #d1d5db; border-radius: 10px; font-size: 13px; color: #111827; outline: none; background: #fff; }
+  .mb-input:focus { border-color: #eab308; }
+  @media (max-width: 1023px) {
+    .navbar-burger[data-astro-cid-pml5ybxm]{width:40px;height:40px}
+    .mb-shell { padding: 80px 12px 96px; }
+    .mb-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .mb-sidebar { display: none; }
+    .mb-welcome { flex-direction: column; align-items: stretch; padding: 14px; gap: 12px; }
+    .mb-welcome-right { width: 100%; display: block; }
+    .mb-welcome-car { display: none; }
+    .mb-welcome-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; min-width: 0; }
+    .mb-welcome-actions .ndt-btn-primary,
+    .mb-welcome-actions button { width: 100%; padding: 10px 8px !important; font-size: 12.5px !important; min-width: 0; }
+    .mb-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .mb-stat-card { padding: 11px 12px; gap: 10px; }
+    .mb-stat-icon { width: 34px; height: 34px; border-radius: 10px; font-size: 15px; }
+    .mb-tabs-bar { gap: 10px; }
+    .mb-pill-tab { padding: 6px 11px; font-size: 12px; }
+    .mb-search-row { max-width: 100%; }
+    .mb-card { padding: 12px; border-radius: 16px; }
+    .mb-card-desk-wrap { display: none; }
+    .mb-card-mob { display: block; }
+    .mb-mob-head { display: grid; grid-template-columns: 74px minmax(0, 1fr) 28px; gap: 10px; align-items: center; }
+    .mb-mob-car { width: 74px; height: 50px; object-fit: contain; background: #f8fafc; border-radius: 10px; padding: 2px; }
+    .mb-mob-mid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr); gap: 10px; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #e5e7eb; }
+    .mb-mob-route { min-width: 0; font-size: 12px; line-height: 1.35; }
+    .mb-mob-route-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; color: #111827; }
+    .mb-mob-sched { border-left: 1px solid #e5e7eb; padding-left: 10px; font-size: 11.5px; color: #111827; font-weight: 700; display: flex; flex-direction: column; gap: 5px; white-space: nowrap; }
+    .mb-mob-foot { display: flex; align-items: stretch; justify-content: space-between; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #f1f5f9; }
+    .mb-mob-pay { display: flex; align-items: center; gap: 5px; background: #fffbeb; border: 1px solid #fef08a; border-radius: 10px; padding: 5px 7px; min-width: 0; flex: 1; }
+    .mb-mob-acts { display: grid; grid-template-columns: repeat(4, auto); gap: 4px; flex-shrink: 0; }
+    .mb-mob-act { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 5px 4px; min-width: 44px; border-radius: 9px; border: 1px solid #e5e7eb; background: #fff; color: #374151; font-size: 9px; font-weight: 700; cursor: pointer; text-decoration: none; line-height: 1.1; }
+    .mb-mob-act.wa { color: #15803d; background: #f0fdf4; border-color: #bbf7d0; }
+    .mb-mob-act.can { color: #dc2626; background: #fef2f2; border-color: #fecaca; }
+    .mb-mob-nav.authed { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e5e7eb; padding: 6px 6px max(8px, env(safe-area-inset-bottom)); z-index: 999999; box-shadow: 0 -4px 16px rgba(0,0,0,.06); }
+    .mb-mob-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: 700; color: #6b7280; text-decoration: none; border: none; background: transparent; padding: 6px 2px; border-radius: 12px; cursor: pointer; }
+    .mb-mob-tab.active { background: #facc15; color: #111827; }
+  }
+</style>
+</head>
+<body data-astro-cid-dmgyakiz=""> <div class="max-w-[1920px] mx-auto relative z-[9999999]" data-astro-cid-dmgyakiz=""> <div class="!px-4 !md:px-14 mx-auto fixed w-full z-50 max-w-[1920px]" data-astro-cid-pml5ybxm="" x-data="{ mobileNavOpen: false, taxiServicesOpen: false, mobileTaxiServicesOpen: false }"> <div class="!fixed !top-0 !left-0 !w-full !h-[68px] bg-white/90 backdrop-blur-md !border-b border-gray-200/30" data-astro-cid-pml5ybxm=""></div> <nav class="relative w-auto max-w-7xl mx-auto !flex !items-center !h-[68px]" data-astro-cid-pml5ybxm=""> <div class="flex items-center justify-between w-full" data-astro-cid-pml5ybxm=""> <div class="flex items-center gap-3" data-astro-cid-pml5ybxm=""> <a class="inline-flex items-center !gap-3 text-xl font-bold tracking-tight text-gray-900 focus:outline-none focus:ring-2 focus:ring-yellow-500 rounded-lg !-m-1" data-astro-cid-pml5ybxm="" href="/"> <span class="text-4xla atext-[#FDB813] p-1" data-astro-cid-pml5ybxm=""> <img alt="Need Drop Taxi Logo" class="w-[130px]" data-astro-cid-pml5ybxm="" decoding="async" height="71" loading="eager" src="/_astro/new-ndt-logo.CtGCGo4n_1vYPiX.svg" width="195"/> </span> </a> </div> <ul class="hidden lg:flex items-center gap-2" data-astro-cid-pml5ybxm=""> <li class="hidden xl:block" data-astro-cid-pml5ybxm=""> <a class="group bg-transparent text-gray-900 px-4 py-2 rounded-full font-medium inline-flex items-center justify-center overflow-hidden relative focus:outline-none focus:ring-2 focus:ring-yellow-500" data-astro-cid-pml5ybxm="" href="/"> <span class="relative z-10 text-base font-medium tracking-tight" data-astro-cid-pml5ybxm="">Home</span> <span class="absolute inset-0 bg-gradient-to-r from-gray-300 to-gray-200 transform -translate-x-full group-hover:translate-x-0 transition-transform duration-300 ease-in-out rounded-full group-active:bg-gradient-to-br group-active:from-yellow-400 group-active:to-yellow-200" data-astro-cid-pml5ybxm=""></span> </a> </li> <li data-astro-cid-pml5ybxm="" style="position:static;" x-on:mouseenter="taxiServicesOpen = true" x-on:mouseleave="taxiServicesOpen = false"> <a class="group bg-transparent text-gray-900 px-4 py-2 rounded-full font-medium inline-flex items-center justify-center overflow-hidden relative focus:outline-none focus:ring-2 focus:ring-yellow-500" data-astro-cid-pml5ybxm="" href="#"> <span class="relative z-10 text-base font-medium tracking-tight" data-astro-cid-pml5ybxm="">Taxi Services</span> <svg :class="{'rotate-180': taxiServicesOpen}" class="ml-2 h-5 w-5 transform transition-transform duration-200 z-10" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"> <path clip-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" fill-rule="evenodd"></path> </svg> <span class="absolute inset-0 bg-gradient-to-r from-gray-300 to-gray-200 transform -translate-x-full group-hover:translate-x-0 transition-transform duration-300 ease-in-out rounded-full group-active:bg-gradient-to-br group-active:from-yellow-400 group-active:to-yellow-200"></span> </a> <div class="bg-transparent lg:block hidden" data-astro-cid-pml5ybxm="" style="display:none;position:absolute;left:50%;top:68px;transform:translateX(-50%);padding-top:24px;width:min(1200px, calc(100vw - 32px));z-index:100;" x-show="taxiServicesOpen" x-transition.opacity.duration.200ms=""> <div style="background:#fff;border-radius:16px;box-shadow:0 20px 50px -12px rgba(0,0,0,0.12);border:1px solid #f3f4f6;display:flex;overflow:hidden;width:100%;padding:8px;"> <div style="width:70%;padding:32px 36px;background:#f7f8fa;border-radius:12px;"> <h3 style="font-size:1.5rem;font-weight:700;color:#111827;letter-spacing:-0.025em;margin-bottom:8px;">Taxi Services</h3> <p style="color:#6b7280;font-size:0.875rem;margin-bottom:32px;line-height:1.6;">Get instant price estimates for your journey. Professional drivers, comfortable vehicles, transparent pricing.</p> <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;"> <a href="/outstation-taxi-service/" onmouseout="this.style.background='transparent';this.style.borderColor='transparent';this.querySelector('.icon-wrap').style.background='#f3f4f6';this.querySelector('.arrow-icon').style.opacity='0';" onmouseover="this.style.background='#FEF3C7';this.style.borderColor='#fde68a';this.querySelector('.icon-wrap').style.background='#fde68a';this.querySelector('.arrow-icon').style.opacity='1';" style="display:flex;flex-direction:column;align-items:flex-start;padding:24px;border-radius:12px;border:1px solid transparent;position:relative;cursor:pointer;transition:all 0.3s;"> <div class="icon-wrap" style="width:48px;height:48px;border-radius:50%;background:#f3f4f6;display:flex;align-items:center;justify-content:center;margin-bottom:16px;transition:background 0.3s;"> <img alt="Outstation Rides" loading="lazy" src="/_astro/outstationtrip2.6o2joLdd_1x06RA.svg" style="width:24px;height:24px;object-fit:contain;"/> </div> <h4 style="font-weight:700;color:#111827;margin-bottom:4px;font-size:1rem;">Outstation Rides</h4> <p style="color:#6b7280;font-size:0.75rem;">Your Journey, Our Commitment</p> <svg class="arrow-icon" fill="none" stroke="#374151" stroke-width="2" style="width:20px;height:20px;color:#374151;position:absolute;top:24px;right:24px;opacity:0;transition:opacity 0.3s;" viewbox="0 0 24 24"><path d="M7 17L17 7M17 7H7M17 7v10" stroke-linecap="round" stroke-linejoin="round"></path></svg> </a> <a href="/local-rental-taxi-service/" onmouseout="this.style.background='transparent';this.style.borderColor='transparent';this.querySelector('.icon-wrap').style.background='#f3f4f6';this.querySelector('.arrow-icon').style.opacity='0';" onmouseover="this.style.background='#FEF3C7';this.style.borderColor='#fde68a';this.querySelector('.icon-wrap').style.background='#fde68a';this.querySelector('.arrow-icon').style.opacity='1';" style="display:flex;flex-direction:column;align-items:flex-start;padding:24px;border-radius:12px;border:1px solid transparent;position:relative;cursor:pointer;transition:all 0.3s;"> <div class="icon-wrap" style="width:48px;height:48px;border-radius:50%;background:#f3f4f6;display:flex;align-items:center;justify-content:center;margin-bottom:16px;transition:background 0.3s;"> <img alt="Local Rental" loading="lazy" src="/_astro/localrental1.Dbvi2VpE_1JmYXH.svg" style="width:28px;height:28px;object-fit:contain;"/> </div> <h4 style="font-weight:700;color:#111827;margin-bottom:4px;font-size:1rem;">Local Rental</h4> <p style="color:#6b7280;font-size:0.75rem;">Flexible City Travel at Your Fingertips</p> <svg class="arrow-icon" fill="none" stroke="#374151" stroke-width="2" style="width:20px;height:20px;position:absolute;top:24px;right:24px;opacity:0;transition:opacity 0.3s;" viewbox="0 0 24 24"><path d="M7 17L17 7M17 7H7M17 7v10" stroke-linecap="round" stroke-linejoin="round"></path></svg> </a> <a href="/airport-transfer-taxi-service/" onmouseout="this.style.background='transparent';this.style.borderColor='transparent';this.querySelector('.icon-wrap').style.background='#f3f4f6';this.querySelector('.arrow-icon').style.opacity='0';" onmouseover="this.style.background='#FEF3C7';this.style.borderColor='#fde68a';this.querySelector('.icon-wrap').style.background='#fde68a';this.querySelector('.arrow-icon').style.opacity='1';" style="display:flex;flex-direction:column;align-items:flex-start;padding:24px;border-radius:12px;border:1px solid transparent;position:relative;cursor:pointer;transition:all 0.3s;"> <div class="icon-wrap" style="width:48px;height:48px;border-radius:50%;background:#f3f4f6;display:flex;align-items:center;justify-content:center;margin-bottom:16px;transition:background 0.3s;"> <img alt="Airport Transfer" loading="lazy" src="/_astro/airportpickup.DVwbxwJa_Z2o7ORQ.svg" style="width:24px;height:24px;object-fit:contain;"/> </div> <h4 style="font-weight:700;color:#111827;margin-bottom:4px;font-size:1rem;">Airport Transfer</h4> <p style="color:#6b7280;font-size:0.75rem;">Stress-Free Rides to and from the Airport</p> <svg class="arrow-icon" fill="none" stroke="#374151" stroke-width="2" style="width:20px;height:20px;position:absolute;top:24px;right:24px;opacity:0;transition:opacity 0.3s;" viewbox="0 0 24 24"><path d="M7 17L17 7M17 7H7M17 7v10" stroke-linecap="round" stroke-linejoin="round"></path></svg> </a> <a href="/interstate-permit-charges/" onmouseout="this.style.background='transparent';this.style.borderColor='transparent';this.querySelector('.icon-wrap').style.background='#f3f4f6';this.querySelector('.arrow-icon').style.opacity='0';" onmouseover="this.style.background='#FEF3C7';this.style.borderColor='#fde68a';this.querySelector('.icon-wrap').style.background='#fde68a';this.querySelector('.arrow-icon').style.opacity='1';" style="display:flex;flex-direction:column;align-items:flex-start;padding:24px;border-radius:12px;border:1px solid transparent;position:relative;cursor:pointer;transition:all 0.3s;"> <div class="icon-wrap" style="width:48px;height:48px;border-radius:50%;background:#f3f4f6;display:flex;align-items:center;justify-content:center;margin-bottom:16px;transition:all 0.3s;"> <svg fill="none" stroke="#374151" stroke-width="1.5" style="width:24px;height:24px;" viewbox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4V2h8v2"/><path d="M8 12h8"/></svg> </div> <h4 style="font-weight:700;color:#111827;margin-bottom:4px;font-size:1rem;">Inter-State Permit</h4> <p style="color:#6b7280;font-size:0.75rem;">Border Permit Fee Schedule</p> <svg class="arrow-icon" fill="none" stroke="#374151" stroke-width="2" style="width:20px;height:20px;position:absolute;top:24px;right:24px;opacity:0;transition:opacity 0.3s;" viewbox="0 0 24 24"><path d="M7 17L17 7M17 7H7M17 7v10" stroke-linecap="round" stroke-linejoin="round"></path></svg> </a> <div style="display:flex;flex-direction:column;align-items:flex-start;padding:24px;border-radius:12px;opacity:0.5;"> <div style="width:48px;height:48px;border-radius:50%;background:#f3f4f6;display:flex;align-items:center;justify-content:center;margin-bottom:16px;"> <svg fill="none" stroke="currentColor" style="width:24px;height:24px;color:#9ca3af;" viewbox="0 0 24 24"><path d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path></svg> </div> <h4 style="font-weight:700;color:#111827;margin-bottom:4px;font-size:1rem;">Tour Packages</h4> <p style="color:#6b7280;font-size:0.75rem;">New Updates, Coming Soon</p> </div> </div> </div> <div style="width:30%;background:#f3f4f6;border-radius:12px;padding:32px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;position:relative;overflow:hidden;"> <img alt="Trip Fare Estimator Mobile App" loading="lazy" src="/images/trip_fare_estimator_mockup.webp" style="width:180px;height:auto;object-fit:contain;margin-top:-40px;margin-bottom:24px;filter:drop-shadow(0 10px 20px rgba(0,0,0,0.15));user-select:none;"/> <h4 style="font-weight:700;color:#111827;font-size:1.125rem;margin-bottom:8px;">Trip Fare Estimator</h4> <p style="color:#6b7280;font-size:0.75rem;margin-bottom:24px;padding:0 16px;">Get instant price estimates. Professional drivers, comfortable vehicles.</p> <a href="https://needdroptaxi.com/trip-fare-calculator/" onmouseout="this.style.background='#facc15';" onmouseover="this.style.background='#eab308';" style="display:inline-flex;align-items:center;padding:8px 16px;background:#facc15;color:#111827;font-size:0.875rem;font-weight:600;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,0.1);text-decoration:none;transition:background 0.2s;"> <svg fill="currentColor" style="width:16px;height:16px;margin-right:8px;" viewbox="0 0 24 24"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2m0 2v4h10V4zm0 6v2h2v-2zm4 0v2h2v-2zm4 0v2h2v-2zm-8 4v2h2v-2zm4 0v2h2v-2zm4 0v2h2v-2zm-8 4v2h2v-2zm4 0v2h2v-2zm4 0v2h2v-2z"></path></svg> Try Trip Calculator </a> <div style="display:flex;gap:8px;justify-content:center;margin-top:24px;"> <div style="width:8px;height:8px;border-radius:50%;background:#1f2937;"></div> <div style="width:8px;height:8px;border-radius:50%;background:#d1d5db;"></div> <div style="width:8px;height:8px;border-radius:50%;background:#d1d5db;"></div> </div> </div> </div> </div> </li> <li data-astro-cid-pml5ybxm=""> <a class="group bg-transparent text-gray-900 px-4 py-2 rounded-full font-medium inline-flex items-center justify-center overflow-hidden relative focus:outline-none focus:ring-2 focus:ring-yellow-500" data-astro-cid-pml5ybxm="" href="https://needdroptaxi.com/trip-fare-calculator/"> <span class="relative z-10 text-base font-medium tracking-tight flex items-center gap-2" data-astro-cid-pml5ybxm="">Trip Calculator<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-gradient-to-r from-yellow-400 to-yellow-200 text-black shadow-sm relative overflow-hidden" data-astro-cid-pml5ybxm=""><div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent animate-shimmer rounded-full" data-astro-cid-pml5ybxm=""></div><span class="relative z-10 text-black font-bold" data-astro-cid-pml5ybxm="">NEW</span></span></span> <span class="absolute inset-0 bg-gradient-to-r from-gray-300 to-gray-200 transform -translate-x-full group-hover:translate-x-0 transition-transform duration-300 ease-in-out rounded-full group-active:bg-gradient-to-br group-active:from-yellow-400 group-active:to-yellow-200" data-astro-cid-pml5ybxm=""></span> </a> </li> <li class="hidden xl:block" data-astro-cid-pml5ybxm=""> <a class="group bg-transparent text-gray-900 px-4 py-2 rounded-full font-medium inline-flex items-center justify-center overflow-hidden relative focus:outline-none focus:ring-2 focus:ring-yellow-500" data-astro-cid-pml5ybxm="" href="/about/"> <span class="relative z-10 text-base font-medium tracking-tight" data-astro-cid-pml5ybxm="">About</span> <span class="absolute inset-0 bg-gradient-to-r from-gray-300 to-gray-200 transform -translate-x-full group-hover:translate-x-0 transition-transform duration-300 ease-in-out rounded-full group-active:bg-gradient-to-br group-active:from-yellow-400 group-active:to-yellow-200" data-astro-cid-pml5ybxm=""></span> </a> </li> <li data-astro-cid-pml5ybxm=""> <a class="group bg-transparent text-gray-900 px-4 py-2 rounded-full font-medium inline-flex items-center justify-center overflow-hidden relative focus:outline-none focus:ring-2 focus:ring-yellow-500" data-astro-cid-pml5ybxm="" href="/contact/"> <span class="relative z-10 text-base font-medium tracking-tight" data-astro-cid-pml5ybxm="">Contact</span> <span class="absolute inset-0 bg-gradient-to-r from-gray-300 to-gray-200 transform -translate-x-full group-hover:translate-x-0 transition-transform duration-300 ease-in-out rounded-full group-active:bg-gradient-to-br group-active:from-yellow-400 group-active:to-yellow-200" data-astro-cid-pml5ybxm=""></span> </a> </li> </ul> <div class="hidden md:flex md:items-center md:ml-auto lg:ml-0 gap-4" data-astro-cid-pml5ybxm=""> <a aria-label="Call Need Drop Taxi" class="group inline-flex bg-gradient-to-br from-gray-200 to-gray-100 text-gray-900 px-4 py-2 h-12 rounded-full shadow-sm hover:shadow-md font-medium items-center justify-center focus:outline-none focus:ring-2 focus:ring-yellow-500 gap-2 overflow-hidden relative border border-gray-400 active:bg-gradient-to-br active:from-yellow-400 active:to-yellow-200" data-astro-cid-pml5ybxm="" href="tel:08122211865"> <span class="relative z-10 font-semibold tracking-tight text-base" data-astro-cid-pml5ybxm=""><svg class="inline-block size-6 mr-2" data-astro-cid-pml5ybxm="" data-icon="mdi:call" height="1em" viewbox="0 0 24 24" width="1em"><symbol id="ai:mdi:call"><path d="M6.62 10.79c1.44 2.83 3.76 5.15 6.59 6.59l2.2-2.2c.28-.28.67-.36 1.02-.25c1.12.37 2.32.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57c.11.35.03.74-.25 1.02z" fill="currentColor"></path></symbol><use xlink:href="#ai:mdi:call"></use></svg><span class="hidden xl:inline" data-astro-cid-pml5ybxm="">Call:</span>08122211865</span> <span class="absolute inset-0 bg-gradient-to-r from-gray-300 to-gray-200 transform -translate-x-full group-hover:translate-x-0 transition-transform duration-300 ease-in-out rounded-full group-active:bg-gradient-to-br group-active:from-yellow-400 group-active:to-yellow-200 blur-lg" data-astro-cid-pml5ybxm=""></span> </a> <a aria-label="WhatsApp Need Drop Taxi" class="group inline-flex bg-gradient-to-br from-gray-200 to-gray-100 text-gray-900 px-4 py-2 h-12 rounded-full shadow-sm hover:shadow-md font-medium items-center justify-center focus:outline-none focus:ring-2 focus:ring-yellow-500 gap-2 overflow-hidden relative border border-gray-400 active:bg-gradient-to-br active:from-yellow-400 active:to-yellow-200" data-astro-cid-pml5ybxm="" href="https://wa.me/+918122211865"> <span class="relative z-10 font-semibold tracking-tight text-base" data-astro-cid-pml5ybxm=""><svg class="inline-block size-7" data-astro-cid-pml5ybxm="" data-icon="mdi:whatsapp" height="1em" viewbox="0 0 24 24" width="1em"><symbol id="ai:mdi:whatsapp"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91c0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.23 8.23 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23c-1.48 0-2.93-.39-4.19-1.15l-.3-.17l-3.12.82l.83-3.04l-.2-.32a8.2 8.2 0 0 1-1.26-4.38c.01-4.54 3.7-8.24 8.25-8.24M8.53 7.33c-.16 0-.43.06-.66.31c-.22.25-.87.86-.87 2.07c0 1.22.89 2.39 1 2.56c.14.17 1.76 2.67 4.25 3.73c.59.27 1.05.42 1.41.53c.59.19 1.13.16 1.56.1c.48-.07 1.46-.6 1.67-1.18s.21-1.07.15-1.18c-.07-.1-.23-.16-.48-.27c-.25-.14-1.47-.74-1.69-.82c-.23-.08-.37-.12-.56.12c-.16.25-.64.81-.78.97c-.15.17-.29.19-.53.07c-.26-.13-1.06-.39-2-1.23c-.74-.66-1.23-1.47-1.38-1.72c-.12-.24-.01-.39.11-.5c.11-.11.27-.29.37-.44c.13-.14.17-.25.25-.41c.08-.17.04-.31-.02-.43c-.06-.11-.56-1.35-.77-1.84c-.2-.48-.4-.42-.56-.43c-.14 0-.3-.01-.47-.01" fill="currentColor"></path></symbol><use xlink:href="#ai:mdi:whatsapp"></use></svg></span> <span class="absolute inset-0 bg-gradient-to-r from-gray-300 to-gray-200 transform -translate-x-full group-hover:translate-x-0 transition-transform duration-300 ease-in-out rounded-full group-active:bg-gradient-to-br group-active:from-yellow-400 group-active:to-yellow-200 blur-lg" data-astro-cid-pml5ybxm=""></span> </a> <a class="group inline-flex bg-gradient-to-br from-yellow-400 to-yellow-300 text-gray-900 px-4 py-2 h-12 rounded-full shadow-sm hover:shadow-md font-semibold items-center justify-center focus:outline-none focus:ring-2 focus:ring-yellow-500 gap-2 overflow-hidden relative" data-astro-cid-pml5ybxm="" href="/"> <span class="relative z-10 font-bold tracking-tight text-base" data-astro-cid-pml5ybxm="">Book Taxi</span> </a> </div> <button aria-label="Toggle mobile menu" class="lg:hidden focus:outline-none focus:ring-2 focus:ring-yellow-500 rounded-full ml-4" data-astro-cid-pml5ybxm="" x-on:click.prevent="mobileNavOpen = !mobileNavOpen"> <svg aria-hidden="true" class="navbar-burger text-gray-900" data-astro-cid-pml5ybxm="" fill="none" height="40" viewbox="0 0 56 56" width="40" xmlns="http://www.w3.org/2000/svg"> <rect data-astro-cid-pml5ybxm="" fill="currentColor" height="56" rx="28" width="56"></rect> <path d="M37 36H19M37 28H19M37 20H19" data-astro-cid-pml5ybxm="" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path> </svg> </button> </div> </nav> <div :class="{'hidden': !mobileNavOpen}" class="hidden fixed top-0 left-0 bottom-0 w-5/6 max-w-xs z-50" data-astro-cid-pml5ybxm=""> <div class="fixed inset-0 bg-black opacity-20" data-astro-cid-pml5ybxm="" x-on:click.prevent="mobileNavOpen = !mobileNavOpen"></div> <nav class="relative px-4 w-full h-full bg-white overflow-y-auto flex flex-col" data-astro-cid-pml5ybxm=""> <div class="flex items-center justify-between" data-astro-cid-pml5ybxm=""> <a class="inline-flex items-center gap-3a text-xl font-bold tracking-tight text-gray-900 focus:outline-none focus:ring-2 focus:ring-yellow-500 rounded-lg" data-astro-cid-pml5ybxm="" href="/"> <span class="text-5xla text-[#FDB813]a" data-astro-cid-pml5ybxm=""> <img alt="Need Drop Taxi Logo" class="pt-[14px] w-[130px]" data-astro-cid-pml5ybxm="" decoding="async" height="71" loading="eager" src="/_astro/new-ndt-logo.CtGCGo4n_1vYPiX.svg" width="195"/> </span> </a> <a aria-label="Close Mobile Menu" class="focus:outline-none focus:ring-2 focus:ring-yellow-500 rounded-full p-1" data-astro-cid-pml5ybxm="" href="#" x-on:click.prevent="mobileNavOpen = !mobileNavOpen"> <svg data-astro-cid-pml5ybxm="" fill="none" height="24" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"> <path d="M6 18L18 6M6 6L18 18" data-astro-cid-pml5ybxm="" stroke="#111827" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path> </svg> </a> </div> <ul class="flex flex-col gap-2 py-8 flex-grow" data-astro-cid-pml5ybxm=""> <li data-astro-cid-pml5ybxm=""><a class="group bg-transparent text-gray-900 px-4 py-3 rounded-full font-medium inline-flex items-center w-full text-left" href="/">Home</a></li> <li data-astro-cid-pml5ybxm=""><a class="group bg-transparent text-gray-900 px-4 py-3 rounded-full font-medium inline-flex items-center w-full text-left" href="/trip-fare-calculator/">Trip Calculator</a></li> <li data-astro-cid-pml5ybxm=""><a class="group bg-transparent text-gray-900 px-4 py-3 rounded-full font-medium inline-flex items-center w-full text-left" href="/about/">About</a></li> <li data-astro-cid-pml5ybxm=""><a class="group bg-transparent text-gray-900 px-4 py-3 rounded-full font-medium inline-flex items-center w-full text-left" href="/contact/">Contact</a></li> </ul> <div class="flex flex-col gap-4 mt-auto mb-8" data-astro-cid-pml5ybxm=""> <a class="group bg-gradient-to-br from-yellow-400 to-yellow-200 text-gray-900 px-6 py-4 h-16 rounded-full shadow-md font-semibold inline-flex items-center justify-between" href="/"> <span class="font-bold">Book Taxi</span> <span>&rarr;</span> </a> </div> </nav> </div> </div> </div>
+
+<main class="mb-shell">
+  <div id="mb-loading" style="text-align:center;padding:64px 16px;color:#6b7280;font-weight:600;">
+    Loading your account &amp; bookings...
+  </div>
+
+  <div id="mb-guest" style="display:none;background:#fff;border:1px solid #e5e7eb;border-radius:20px;padding:40px 24px;text-align:center;max-width:480px;margin:24px auto;box-shadow:0 10px 30px -10px rgba(0,0,0,.08);">
+    <h1 style="margin:0 0 8px;font-size:24px;font-weight:800;color:#111827;">Sign in to View Bookings</h1>
+    <p style="margin:0 0 24px;font-size:14px;color:#6b7280;">Access your cab bookings, payment history, downloadable receipts, and account settings.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <a href="/login/?redirect=%2Fmy-bookings%2F" class="ndt-btn-primary" style="width:auto;padding:12px 28px;">Sign In</a>
+      <a href="/signup/?redirect=%2Fmy-bookings%2F" style="padding:12px 24px;border-radius:9999px;border:1.5px solid #d1d5db;background:#fff;color:#111827;font-weight:700;font-size:14px;text-decoration:none;">Create Account</a>
+    </div>
+  </div>
+
+  <div id="mb-authed" style="display:none;">
+    <div class="mb-layout">
+      <!-- Desktop Sidebar -->
+      <aside class="mb-sidebar">
+        <button type="button" class="mb-nav-btn active" data-section="bookings"><span>&#9783;</span><span>My Bookings</span></button>
+        <button type="button" class="mb-nav-btn" data-section="payments"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></span><span>Payment History</span></button>
+        <button type="button" class="mb-nav-btn" data-section="profile"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span>My Profile</span></button>
+        <button type="button" class="mb-nav-btn" data-section="addresses"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span><span>Saved Addresses</span></button>
+        <button type="button" class="mb-nav-btn" data-section="support"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></span><span>Help &amp; Support</span></button>
+        <button type="button" id="mb-logout-btn" class="mb-nav-btn mb-nav-signout"><span>&#8618;</span><span>Sign Out</span></button>
+      </aside>
+
+      <!-- Main Dashboard Area -->
+      <div>
+        <div style="margin-bottom:14px;">
+          <h1 style="margin:0;font-size:24px;font-weight:800;color:#111827;letter-spacing:-.02em;">My Bookings &amp; Account</h1>
+          <p style="margin:4px 0 0;font-size:13px;color:#6b7280;">Manage your trips, payments and account details</p>
+        </div>
+
+        <!-- Welcome Banner -->
+        <div class="mb-welcome">
+          <div style="display:flex;align-items:center;gap:14px;min-width:0;">
+            <div id="mb-avatar" style="width:56px;height:56px;border-radius:50%;background:#e5e7eb;color:#374151;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex-shrink:0;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.08);">U</div>
+            <div style="min-width:0;">
+              <div style="font-size:12px;color:#6b7280;font-weight:600;">Welcome back,</div>
+              <div id="mb-user-name" style="font-size:20px;font-weight:800;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Customer</div>
+              <div id="mb-user-meta" style="font-size:12px;color:#4b5563;margin-top:2px;display:flex;flex-wrap:wrap;gap:10px;"></div>
+            </div>
+          </div>
+          <div class="mb-welcome-right">
+            <img src="/images/cabs/maruti-dzire.jpg" alt="Need Drop Taxi Cab" class="mb-welcome-car"/>
+            <div class="mb-welcome-actions">
+              <a href="/" class="ndt-btn-primary" style="padding:10px 16px;font-size:13px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg> Book a New Cab</a>
+              <button type="button" id="mb-edit-prof-cta" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:9999px;border:1px solid #d1d5db;background:#fff;color:#111827;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg><span>Edit Profile</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Dynamic Stats Cards -->
+        <div class="mb-stats">
+          <div class="mb-stat-card" style="background:#eff6ff;border-color:#dbeafe;">
+            <div class="mb-stat-icon" style="background:#dbeafe;color:#1d4ed8;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+            <div><div id="stat-total" style="font-size:22px;font-weight:800;color:#111827;line-height:1;">0</div><div style="font-size:12px;color:#4b5563;font-weight:600;margin-top:4px;">Total Bookings</div></div>
+          </div>
+          <div class="mb-stat-card" style="background:#f0fdf4;border-color:#dcfce7;">
+            <div class="mb-stat-icon" style="background:#dcfce7;color:#15803d;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg></div>
+            <div><div id="stat-upcoming" style="font-size:22px;font-weight:800;color:#111827;line-height:1;">0</div><div style="font-size:12px;color:#4b5563;font-weight:600;margin-top:4px;">Upcoming Trips</div></div>
+          </div>
+          <div class="mb-stat-card" style="background:#f5f3ff;border-color:#ede9fe;">
+            <div class="mb-stat-icon" style="background:#ede9fe;color:#6d28d9;">&#10004;</div>
+            <div><div id="stat-completed" style="font-size:22px;font-weight:800;color:#111827;line-height:1;">0</div><div style="font-size:12px;color:#4b5563;font-weight:600;margin-top:4px;">Completed Trips</div></div>
+          </div>
+          <div class="mb-stat-card" style="background:#fef2f2;border-color:#fee2e2;">
+            <div class="mb-stat-icon" style="background:#fee2e2;color:#dc2626;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+            <div><div id="stat-cancelled" style="font-size:22px;font-weight:800;color:#111827;line-height:1;">0</div><div style="font-size:12px;color:#4b5563;font-weight:600;margin-top:4px;">Cancelled Trips</div></div>
+          </div>
+        </div>
+
+        <!-- SECTION: MY BOOKINGS -->
+        <section id="sec-bookings">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <h2 style="font-size:18px;font-weight:800;color:#111827;margin:0;">My Bookings</h2>
+          </div>
+
+          <div class="mb-tabs-bar">
+            <div class="mb-tabs-scroll" id="mb-status-tabs">
+              <button type="button" class="mb-pill-tab active" data-tab="ALL">All Bookings (0)</button>
+              <button type="button" class="mb-pill-tab" data-tab="UPCOMING">Upcoming (0)</button>
+              <button type="button" class="mb-pill-tab" data-tab="CONFIRMED">Confirmed (0)</button>
+              <button type="button" class="mb-pill-tab" data-tab="COMPLETED">Completed (0)</button>
+              <button type="button" class="mb-pill-tab" data-tab="CANCELLED">Cancelled (0)</button>
+            </div>
+            <div class="mb-search-row">
+              <input id="mb-search-ref" type="search" placeholder="Search by booking reference..." class="mb-input" style="flex:1;"/>
+              <select id="mb-sort-order" class="mb-input" style="width:auto;flex-shrink:0;">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="mb-bookings-list" style="display:grid;gap:14px;"></div>
+          <div id="mb-load-more-wrap" style="display:none;text-align:center;margin-top:16px;">
+            <button type="button" id="mb-load-more-btn" class="mb-act-btn" style="padding:10px 24px;font-size:13px;">Load More Bookings</button>
+          </div>
+        </section>
+
+        <!-- SECTION: PAYMENT HISTORY -->
+        <section id="sec-payments" style="display:none;">
+          <h2 style="font-size:18px;font-weight:800;color:#111827;margin:0 0 12px;">Payment History</h2>
+          <div id="mb-payments-list" style="display:grid;gap:12px;"></div>
+        </section>
+
+        <!-- SECTION: MY PROFILE -->
+        <section id="sec-profile" style="display:none;">
+          <div class="mb-card" style="max-width:620px;">
+            <h2 style="font-size:18px;font-weight:800;color:#111827;margin:0 0 14px;">My Profile &amp; Account Settings</h2>
+            <div id="prof-msg" style="display:none;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:600;margin-bottom:12px;"></div>
+            <div style="display:grid;gap:12px;">
+              <div><label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:4px;">Full Name</label><input id="prof-name" type="text" class="mb-input"/></div>
+              <div><label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:4px;">Email Address</label><input id="prof-email" type="email" class="mb-input" disabled style="background:#f8fafc;color:#6b7280;"/></div>
+              <div><label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:4px;">Mobile Number</label><input id="prof-mobile" type="tel" class="mb-input"/></div>
+              <div><label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:4px;">Default Pickup Address</label><textarea id="prof-address" rows="2" class="mb-input"></textarea></div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
+                <button type="button" id="prof-save-btn" class="ndt-btn-primary" style="width:auto;padding:11px 24px;">Save Profile</button>
+                <button type="button" id="mob-logout-btn" class="mb-act-btn mb-act-cancel" style="padding:11px 20px;">Sign Out</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION: SAVED ADDRESSES -->
+        <section id="sec-addresses" style="display:none;">
+          <div class="mb-card" style="max-width:620px;">
+            <h2 style="font-size:18px;font-weight:800;color:#111827;margin:0 0 10px;">Saved Pickup Addresses</h2>
+            <p style="font-size:13px;color:#6b7280;margin:0 0 14px;">Your saved address is prefilled automatically during checkout.</p>
+            <div id="addr-display" style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:14px;font-size:13px;color:#111827;font-weight:600;margin-bottom:12px;">No saved address yet.</div>
+            <button type="button" onclick="document.querySelector('[data-section=profile]').click()" class="mb-act-btn">Edit Saved Address in Profile</button>
+          </div>
+        </section>
+
+        <!-- SECTION: HELP & SUPPORT -->
+        <section id="sec-support" style="display:none;">
+          <div class="mb-card" style="max-width:640px;">
+            <h2 style="font-size:18px;font-weight:800;color:#111827;margin:0 0 8px;">Help &amp; 24/7 Support</h2>
+            <p style="font-size:13px;color:#6b7280;margin:0 0 16px;">Need help with a booking, payment, or reschedule? Reach our Chennai support desk directly.</p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+              <a href="tel:08122211865" class="mb-act-btn" style="padding:14px;justify-content:center;font-size:13px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Call 08122211865</a>
+              <a id="sup-wa-link" href="https://wa.me/918778495957" target="_blank" rel="noopener" class="mb-act-btn mb-act-wa" style="padding:14px;justify-content:center;font-size:13px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink:0;"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.313-4.984-4.359-5.141-4.563-.156-.203-1.234-1.641-1.234-3.125 0-1.484.781-2.219 1.063-2.516.281-.297.609-.375.813-.375.203 0 .406.016.578.016.188 0 .438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.109.203-.156.344-.313.516-.156.172-.328.391-.469.531-.156.156-.313.328-.141.625.172.297.781 1.281 1.672 2.078 1.156 1.031 2.125 1.344 2.422 1.5.297.156.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.156.266.094 1.719.813 2.016.953.297.156.484.219.563.344.078.125.078.734-.172 1.438z"/></svg> WhatsApp Support</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Mobile Bottom Navigation -->
+<nav id="mb-mob-nav" class="mb-mob-nav">
+  <a href="/" class="mb-mob-tab"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><span>Home</span></a>
+  <a href="/#booking-section" class="mb-mob-tab"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg></span><span>Book Taxi</span></a>
+  <button type="button" class="mb-mob-tab active" data-section="bookings"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg></span><span>My Bookings</span></button>
+  <button type="button" class="mb-mob-tab" data-section="payments"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></span><span>Payments</span></button>
+  <button type="button" class="mb-mob-tab" data-section="profile"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span>Account</span></button>
+</nav>
+
+<!-- Detailed Booking Modal & Action Modal -->
+<div id="mb-modal-backdrop" class="mb-modal-backdrop">
+  <div id="mb-modal-box" class="mb-modal">
+    <div id="mb-modal-header" class="mb-modal-head">
+      <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+        <img src="/_astro/new-ndt-logo.CtGCGo4n_1vYPiX.svg" alt="Need Drop Taxi" class="mb-modal-head-logo" style="height:30px;width:auto;flex-shrink:0;"/>
+        <div style="min-width:0;">
+          <h3 id="mb-modal-title" style="margin:0;font-size:17px;font-weight:800;color:#111827;line-height:1.2;">Booking Details</h3>
+          <div id="mb-modal-sub" style="font-size:12px;color:#6b7280;margin-top:2px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+        <div id="mb-modal-head-acts" style="display:flex;align-items:center;gap:6px;"></div>
+        <button type="button" id="mb-modal-close" aria-label="Close" style="border:none;background:#f1f5f9;width:34px;height:34px;border-radius:50%;font-size:16px;cursor:pointer;font-weight:700;color:#111827;">&#10005;</button>
+      </div>
+    </div>
+    <div id="mb-modal-body" class="mb-modal-scroll"></div>
+    <div id="mb-modal-footer" class="mb-modal-foot" style="display:none;"></div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  function waitSb(cb) {
+    if (window.NDTSupabase) return cb(window.NDTSupabase);
+    setTimeout(function() { waitSb(cb); }, 50);
+  }
+  function esc(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function maskMobile(m) {
+    var d = String(m || '').replace(/\D/g, '');
+    if (d.length < 6) return m || '';
+    return '+91 ' + d.slice(-10, -5) + ' ' + d.slice(-5);
+  }
+  function cabImg(model) {
+    var m = String(model || '').toLowerCase();
+    if (m.indexOf('wagonr') !== -1) return '/images/cabs/maruti-wagonr.jpg';
+    if (m.indexOf('etios') !== -1) return '/images/cabs/toyota-etios.jpg';
+    if (m.indexOf('ertiga') !== -1) return '/images/cabs/maruti-ertiga.jpg';
+    if (m.indexOf('crysta') !== -1) return '/images/cabs/innova-crysta.jpg';
+    if (m.indexOf('innova') !== -1) return '/images/cabs/toyota-innova.jpg';
+    return '/images/cabs/maruti-dzire.jpg';
+  }
+  function fmtMoney(n) { return '&#8377;' + Number(n || 0).toLocaleString('en-IN'); }
+  function normStatus(b) { return String(b.booking_status || 'CONFIRMED').toUpperCase(); }
+  function isCancelled(b) { var s = normStatus(b); return s.indexOf('CANCEL') !== -1; }
+  function isCompleted(b) { return normStatus(b) === 'COMPLETED'; }
+  function isUpcoming(b) { return !isCancelled(b) && !isCompleted(b); }
+  function badgeClass(s) {
+    s = String(s || '').toUpperCase();
+    if (s.indexOf('CANCEL') !== -1) return 'mb-b-cancelled';
+    if (s === 'COMPLETED') return 'mb-b-completed';
+    if (s.indexOf('RESCHEDULE') !== -1 || s === 'PENDING') return 'mb-b-pending';
+    return 'mb-b-confirmed';
+  }
+  function tripLabel(t) {
+    if (t === 'round-trip') return 'Round-Trip';
+    if (t === 'airport') return 'Airport Transfer';
+    if (t === 'hourly') return 'Hourly Rental';
+    return 'One-Way Trip';
+  }
+
+  waitSb(async function(sb) {
+    var user = await sb.getCurrentUser();
+    document.getElementById('mb-loading').style.display = 'none';
+
+    if (!user) {
+      document.getElementById('mb-guest').style.display = 'block';
+      return;
+    }
+
+    document.getElementById('mb-authed').style.display = 'block';
+    document.getElementById('mb-mob-nav').classList.add('authed');
+
+    function renderUserHeader(u) {
+      var name = u.full_name || u.email || 'Customer';
+      document.getElementById('mb-avatar').textContent = name.charAt(0).toUpperCase();
+      document.getElementById('mb-user-name').textContent = name;
+      document.getElementById('mb-user-meta').innerHTML =
+        (u.email ? '<span>&#9993; ' + esc(u.email) + '</span>' : '') +
+        (u.mobile ? '<span style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>' + esc(maskMobile(u.mobile)) + '</span></span>' : '');
+      document.getElementById('prof-name').value = u.full_name || '';
+      document.getElementById('prof-email').value = u.email || '';
+      document.getElementById('prof-mobile').value = u.mobile || '';
+      document.getElementById('prof-address').value = u.address || '';
+      document.getElementById('addr-display').textContent = u.address || 'No saved pickup address yet.';
+    }
+    renderUserHeader(user);
+
+    function doLogout() {
+      sb.signOut().then(function() { window.location.href = '/login/'; });
+    }
+    document.getElementById('mb-logout-btn').addEventListener('click', doLogout);
+    document.getElementById('mob-logout-btn').addEventListener('click', doLogout);
+
+    // Section switching
+    function switchSection(sec) {
+      ['bookings','payments','profile','addresses','support'].forEach(function(k) {
+        var el = document.getElementById('sec-' + k);
+        if (el) el.style.display = (k === sec) ? 'block' : 'none';
+      });
+      document.querySelectorAll('[data-section]').forEach(function(btn) {
+        if (btn.getAttribute('data-section') === sec) btn.classList.add('active');
+        else btn.classList.remove('active');
+      });
+    }
+    document.querySelectorAll('[data-section]').forEach(function(btn) {
+      btn.addEventListener('click', function() { switchSection(btn.getAttribute('data-section')); });
+    });
+    document.getElementById('mb-edit-prof-cta').addEventListener('click', function() { switchSection('profile'); });
+
+    document.getElementById('prof-save-btn').addEventListener('click', async function() {
+      var msgEl = document.getElementById('prof-msg');
+      var res = await sb.updateUserProfile({
+        full_name: document.getElementById('prof-name').value,
+        mobile: document.getElementById('prof-mobile').value,
+        address: document.getElementById('prof-address').value
+      });
+      msgEl.style.display = 'block';
+      if (res.ok) {
+        user = res.user;
+        renderUserHeader(user);
+        msgEl.style.background = '#f0fdf4'; msgEl.style.color = '#15803d';
+        msgEl.textContent = 'Profile updated successfully.';
+      } else {
+        msgEl.style.background = '#fef2f2'; msgEl.style.color = '#b91c1c';
+        msgEl.textContent = res.error || 'Update failed.';
+      }
+    });
+
+    var res = await sb.getUserBookings();
+    var allBookings = (res && res.bookings) || [];
+    var currentTab = 'ALL';
+    var searchRef = '';
+    var sortOrder = 'newest';
+    var pageSize = 6;
+
+    if (allBookings.length > 0) {
+      var latestRef = allBookings[0].booking_ref;
+      document.getElementById('sup-wa-link').href =
+        'https://wa.me/918778495957?text=' + encodeURIComponent('Hi Need Drop Taxi Support, I need help with booking ' + latestRef);
+    }
+
+    function updateStatsAndTabCounts() {
+      var total = allBookings.length;
+      var upcoming = allBookings.filter(isUpcoming).length;
+      var confirmed = allBookings.filter(function(b) { return normStatus(b) === 'CONFIRMED'; }).length;
+      var completed = allBookings.filter(isCompleted).length;
+      var cancelled = allBookings.filter(isCancelled).length;
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-upcoming').textContent = upcoming;
+      document.getElementById('stat-completed').textContent = completed;
+      document.getElementById('stat-cancelled').textContent = cancelled;
+      var map = { ALL: 'All Bookings (' + total + ')', UPCOMING: 'Upcoming (' + upcoming + ')', CONFIRMED: 'Confirmed (' + confirmed + ')', COMPLETED: 'Completed (' + completed + ')', CANCELLED: 'Cancelled (' + cancelled + ')' };
+      document.querySelectorAll('#mb-status-tabs .mb-pill-tab').forEach(function(t) {
+        var k = t.getAttribute('data-tab');
+        if (map[k]) t.textContent = map[k];
+      });
+    }
+
+    function fmtTs(iso) {
+      if (!iso) return '';
+      try {
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return String(iso);
+        return d.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      } catch (e) { return ''; }
+    }
+
+    function openModal(title, html, opts) {
+      opts = opts || {};
+      var box = document.getElementById('mb-modal-box');
+      if (opts.wide) box.classList.add('mb-modal-wide'); else box.classList.remove('mb-modal-wide');
+      document.getElementById('mb-modal-title').textContent = title;
+      document.getElementById('mb-modal-sub').innerHTML = opts.sub || '';
+      document.getElementById('mb-modal-head-acts').innerHTML = opts.headActs || '';
+      document.getElementById('mb-modal-body').innerHTML = html;
+      var foot = document.getElementById('mb-modal-footer');
+      if (opts.footer) { foot.innerHTML = opts.footer; foot.style.display = ''; }
+      else { foot.innerHTML = ''; foot.style.display = 'none'; }
+      document.getElementById('mb-modal-backdrop').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal() {
+      document.getElementById('mb-modal-backdrop').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    document.getElementById('mb-modal-close').addEventListener('click', closeModal);
+    document.getElementById('mb-modal-backdrop').addEventListener('click', function(ev) {
+      if (ev.target === this) closeModal();
+    });
+
+    function printReceipt(b) {
+      var win = window.open('', '_blank', 'width=800,height=920');
+      if (!win) return;
+      var origin = (window.location && window.location.origin) ? window.location.origin : '';
+      var route = b.drop_location ? esc(b.pickup_location) + ' &rarr; ' + esc(b.drop_location) : esc(b.pickup_location);
+      win.document.write(
+        '<!DOCTYPE html><html><head><title>Receipt ' + esc(b.booking_ref) + '</title>' +
+        '<style>*{box-sizing:border-box;}body{font-family:Inter,system-ui,-apple-system,sans-serif;padding:24px;background:#f8fafc;color:#0f172a;margin:0;}' +
+        '.sheet{max-width:680px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(15,23,42,0.08);}' +
+        '.hdr{background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);padding:22px 26px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #facc15;}' +
+        '.brand{display:flex;flex-direction:column;align-items:flex-start;gap:4px;}.brand img{height:40px;width:auto;}' +
+        '.badge{display:inline-block;background:#dcfce7;color:#15803d;font-size:11px;font-weight:800;padding:3px 10px;border-radius:9999px;margin-top:4px;}' +
+        '.body{padding:22px 26px;}' +
+        '.sec-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#64748b;margin:16px 0 8px;}' +
+        '.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:13.5px;}' +
+        '.row span{color:#64748b;}.row strong{color:#0f172a;text-align:right;}' +
+        '.box{background:#fefce8;border:1px solid #fde68a;border-radius:14px;padding:16px;margin-top:18px;}' +
+        '.foot{background:#f8fafc;padding:14px 26px;text-align:center;font-size:12px;color:#64748b;border-top:1px solid #e2e8f0;}' +
+        '@media print{body{background:#fff;padding:0;}.sheet{box-shadow:none;border:none;}}' +
+        '</style></head><body><div class="sheet">' +
+        '<div class="hdr"><div class="brand"><img src="' + origin + '/_astro/new-ndt-logo.CtGCGo4n_1vYPiX.svg" alt="Need Drop Taxi"/><div style="font-size:11.5px;color:#475569;white-space:nowrap;">2/59, Manikandan Nagar, Chrompet, Chennai &bull; +91 8122211865</div></div>' +
+        '<div style="text-align:right;"><div style="font-size:11px;font-weight:700;color:#64748b;letter-spacing:.05em;">BOOKING RECEIPT</div><div style="font-weight:800;font-size:16px;color:#0f172a;">' + esc(b.booking_ref) + '</div><div class="badge">CONFIRMED</div></div></div>' +
+        '<div class="body">' +
+        '<div class="sec-title" style="margin-top:0;display:flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg><span>Trip &amp; Passenger Details</span></div>' +
+        '<div class="row"><span style="display:inline-flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Customer</span></span><strong>' + esc(b.customer_name) + ' (' + esc(b.customer_mobile) + ')</strong></div>' +
+        '<div class="row"><span style="display:inline-flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg><span>Trip Type</span></span><strong>' + esc(tripLabel(b.trip_type)) + '</strong></div>' +
+        '<div class="row"><span style="display:inline-flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>Route</span></span><strong>' + route + '</strong></div>' +
+        '<div class="row"><span style="display:inline-flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Schedule</span></span><strong>' + esc(b.departure_date) + ' at ' + esc(b.pickup_time) + '</strong></div>' +
+        '<div class="row"><span style="display:inline-flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg><span>Vehicle</span></span><strong>' + esc(b.vehicle_model) + ' (' + esc(b.seats) + ' Seats)</strong></div>' +
+        '<div class="sec-title" style="display:flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Fare Breakdown</span></div>' +
+        '<div class="row"><span>Base Fare</span><strong>' + fmtMoney(b.base_fare) + '</strong></div>' +
+        (Number(b.driver_charges) > 0 ? '<div class="row"><span>Driver Charges</span><strong>' + fmtMoney(b.driver_charges) + '</strong></div>' : '') +
+        (Number(b.interstate_permit_charge) > 0 ? '<div class="row"><span>Inter-State Permit</span><strong>' + fmtMoney(b.interstate_permit_charge) + '</strong></div>' : '') +
+        (Number(b.addons_charge) > 0 ? '<div class="row"><span>Special Requests</span><strong>' + fmtMoney(b.addons_charge) + '</strong></div>' : '') +
+        '<div class="box">' +
+        '<div class="row" style="border:none;font-size:15px;"><span>Total Trip Fare</span><strong>' + fmtMoney(b.total_fare) + '</strong></div>' +
+        '<div class="row" style="border:none;color:#15803d;"><span>Paid (' + esc(b.payment_type) + ')</span><strong style="color:#15803d;">' + fmtMoney(b.paid_amount) + '</strong></div>' +
+        '<div class="row" style="border:none;"><span>Balance to Driver</span><strong style="color:#ea580c;">' + fmtMoney(b.balance_amount) + '</strong></div>' +
+        '<div style="font-size:11.5px;color:#475569;margin-top:8px;padding-top:8px;border-top:1px dashed #fde047;">Razorpay Payment ID: <strong style="font-family:monospace;">' + esc(b.razorpay_payment_id || '—') + '</strong></div>' +
+        '</div></div>' +
+        '<div class="foot">Thank you for riding with <strong>Need Drop Taxi</strong> &bull; <a href="https://needdroptaxi.com" style="color:#0f172a;text-decoration:none;">needdroptaxi.com</a> &bull; Support: 08122211865</div>' +
+        '</div><script>window.onload=function(){setTimeout(function(){window.print();},250);};<\/script></body></html>'
+      );
+      win.document.close();
+    }
+
+    function openDetailsModal(b) {
+      var status = normStatus(b);
+      var payStatus = String(b.payment_status || 'PAID').toUpperCase();
+      var payType = String(b.payment_type || 'ADVANCE').toUpperCase();
+      var payLabel = payStatus === 'REFUNDED' ? 'Refunded'
+        : payStatus === 'FAILED' ? 'Payment Failed'
+        : payStatus === 'PENDING' ? 'Payment Pending'
+        : payType === 'FULL' ? 'Fully Paid' : 'Paid (Advance)';
+      var payBadgeCls = payStatus === 'FAILED' || payStatus === 'REFUNDED' ? 'mb-b-cancelled' : (payStatus === 'PENDING' ? 'mb-b-pending' : 'mb-b-confirmed');
+      var waUrl = sb.buildWhatsAppUrl(b.customer_mobile, b, false);
+      var upcoming = isUpcoming(b);
+      var hasDriver = Boolean(b.driver_name);
+      var stopsArr = Array.isArray(b.stops) ? b.stops.filter(Boolean) : [];
+      var createdStr = fmtTs(b.created_at);
+
+      // Build ONLY verified / recorded timeline stages (never fabricate driver assignment or completion)
+      var stages = [
+        { label: 'Booking Received', ts: createdStr, cls: 'done', icon: '&#10003;' },
+        { label: 'Payment Received', ts: payStatus === 'PAID' ? createdStr : '', cls: payStatus === 'PAID' ? 'done' : (payStatus === 'FAILED' ? 'cancel' : 'pending'), icon: payStatus === 'PAID' ? '&#10003;' : '&#8226;' },
+        { label: 'Booking Confirmed', ts: '', cls: (status === 'CONFIRMED' || status === 'DRIVER_ASSIGNED' || status === 'IN_PROGRESS' || status === 'COMPLETED') ? 'done' : '', icon: '&#10003;' }
+      ];
+      if (hasDriver || status === 'DRIVER_ASSIGNED' || status === 'IN_PROGRESS' || status === 'COMPLETED') {
+        stages.push({ label: 'Driver Assigned', ts: '', cls: 'done', icon: '&#10003;' });
+      }
+      if (status === 'IN_PROGRESS' || status === 'COMPLETED') {
+        stages.push({ label: 'Trip In Progress', ts: '', cls: 'done', icon: '&#10003;' });
+      }
+      if (status === 'COMPLETED') {
+        stages.push({ label: 'Trip Completed', ts: '', cls: 'done', icon: '&#10003;' });
+      }
+      if (status.indexOf('RESCHEDULE') !== -1) {
+        stages.push({ label: 'Reschedule Requested', ts: '', cls: 'pending', icon: '!' });
+      }
+      if (isCancelled(b)) {
+        stages.push({ label: status === 'CANCEL_REQUESTED' ? 'Cancellation Requested' : 'Cancelled', ts: '', cls: 'cancel', icon: '&#10005;' });
+      }
+
+      var tlHtml = '<div class="mb-tl-wrap">' + stages.map(function(st) {
+        return '<div class="mb-tl-step ' + st.cls + '">' +
+          '<div class="mb-tl-dot">' + st.icon + '</div>' +
+          '<div><div style="font-size:12px;font-weight:700;color:' + (st.cls ? '#111827' : '#9ca3af') + ';margin-top:6px;">' + esc(st.label) + '</div>' +
+          (st.ts ? '<div style="font-size:10.5px;color:#6b7280;margin-top:2px;">' + esc(st.ts) + '</div>' : '') + '</div></div>';
+      }).join('') + '</div>';
+
+      // Special requests (only selected services from add_ons)
+      var addOns = (b.add_ons && typeof b.add_ons === 'object') ? b.add_ons : {};
+      var reqItems = [];
+      if (addOns.roofCarrier) reqItems.push({ name: 'Roof Carrier', desc: 'Extra luggage space fitted on top of the vehicle.' });
+      if (addOns.newVehicle) reqItems.push({ name: 'New Vehicle', desc: '2022 or newer model vehicle requested.' });
+      var reqHtml = reqItems.length > 0
+        ? reqItems.map(function(it) {
+            return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;margin-bottom:8px;">' +
+              '<div><div style="font-weight:700;font-size:12.5px;color:#111827;">' + esc(it.name) + '</div><div style="font-size:11px;color:#6b7280;">' + esc(it.desc) + '</div></div>' +
+              '<span class="mb-badge mb-b-pending">Selected</span></div>';
+          }).join('')
+        : '<div style="font-size:12.5px;color:#6b7280;">No special requests added.</div>';
+
+      // Driver Info (ONLY shown when assigned)
+      var driverHtml = hasDriver
+        ? '<div class="mb-det-card"><h4><span>Driver Information</span><span class="mb-badge mb-b-confirmed">Assigned</span></h4>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;">' +
+              '<div><div style="font-weight:800;color:#111827;">' + esc(b.driver_name) + '</div>' +
+              (b.vehicle_reg_no ? '<div style="color:#6b7280;font-size:12px;">Reg: ' + esc(b.vehicle_reg_no) + '</div>' : '') + '</div>' +
+              (b.driver_mobile ? '<div style="display:flex;gap:8px;"><a href="tel:' + esc(b.driver_mobile) + '" class="mb-det-btn-out" style="padding:6px 12px;font-size:12px;">Call Driver</a><a href="https://wa.me/' + esc(String(b.driver_mobile).replace(/\D/g,'')) + '" target="_blank" rel="noopener" class="mb-det-btn-wa" style="padding:6px 12px;font-size:12px;">WhatsApp</a></div>' : '') +
+            '</div></div>'
+        : '';
+
+      var routeLine = b.drop_location ? esc(b.drop_location) + (b.trip_type === 'round-trip' ? ' &rarr; ' + esc(b.pickup_location) : '') : esc(b.package_details || 'Local Hourly Package');
+
+      var bodyHtml =
+        // Top Status & Timeline Card
+        '<div class="mb-det-card" style="margin-bottom:14px;">' +
+          '<h4><span>Booking Status &amp; Progress</span><span class="mb-badge ' + badgeClass(b.booking_status) + '">' + esc(b.booking_status || 'CONFIRMED') + '</span></h4>' +
+          tlHtml +
+        '</div>' +
+        '<div class="mb-det-grid">' +
+          // LEFT COLUMN
+          '<div style="display:grid;gap:14px;">' +
+            // Route & Schedule
+            '<div class="mb-det-card">' +
+              '<h4><span style="display:inline-flex;align-items:center;gap:6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg><span>Route &amp; Schedule</span></span><span class="mb-badge mb-b-pending">' + esc(tripLabel(b.trip_type)) + '</span></h4>' +
+              '<div style="display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,0.9fr);gap:14px;align-items:start;font-size:13px;">' +
+                '<div style="display:grid;gap:10px;position:relative;">' +
+                  '<div style="position:relative;display:flex;align-items:flex-start;gap:8px;"><span style="position:absolute;left:4px;top:14px;bottom:-14px;border-left:2px dotted #cbd5e1;"></span><span style="position:relative;z-index:1;width:10px;height:10px;border-radius:50%;background:#16a34a;margin-top:4px;flex-shrink:0;"></span><div><div style="font-size:11px;color:#6b7280;">Pickup</div><strong style="color:#111827;">' + esc(b.pickup_location) + '</strong></div></div>' +
+                  '<div style="position:relative;display:flex;align-items:flex-start;gap:8px;"><span style="position:relative;z-index:1;width:10px;height:10px;border-radius:50%;background:#dc2626;margin-top:4px;flex-shrink:0;"></span><div><div style="font-size:11px;color:#6b7280;">Destination</div><strong style="color:#111827;">' + routeLine + '</strong></div></div>' +
+                  (stopsArr.length > 0 ? '<div style="font-size:12px;color:#4b5563;"><strong>Stops:</strong> ' + esc(stopsArr.join(', ')) + '</div>' : '') +
+                '</div>' +
+                '<div style="border-left:1px solid #e5e7eb;padding-left:14px;display:grid;gap:8px;font-size:12.5px;">' +
+                  '<div><div style="font-size:11px;color:#6b7280;">Departure Date</div><strong style="color:#111827;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>' + esc(b.departure_date) + '</span></strong></div>' +
+                  '<div><div style="font-size:11px;color:#6b7280;">Pickup Time</div><strong style="color:#111827;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>' + esc(b.pickup_time) + '</span></strong></div>' +
+                  (b.return_date ? '<div><div style="font-size:11px;color:#6b7280;">Return Date</div><strong style="color:#111827;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>' + esc(b.return_date) + '</span></strong></div>' : '') +
+                  (Number(b.distance_km) > 0 ? '<div><div style="font-size:11px;color:#6b7280;">Distance</div><strong style="color:#111827;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg><span>' + esc(b.distance_km) + ' km</span></strong></div>' : '') +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            // Vehicle & Passenger
+            '<div class="mb-det-card">' +
+              '<h4><span style="display:inline-flex;align-items:center;gap:6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg><span>Vehicle &amp; Passenger</span></span></h4>' +
+              '<div style="display:flex;align-items:center;gap:14px;padding-bottom:12px;border-bottom:1px solid #f1f5f9;margin-bottom:12px;">' +
+                '<img src="' + cabImg(b.vehicle_model) + '" alt="' + esc(b.vehicle_model) + '" loading="lazy" style="width:92px;height:60px;object-fit:contain;background:#f8fafc;border-radius:12px;padding:4px;flex-shrink:0;"/>' +
+                '<div><div style="font-size:15px;font-weight:800;color:#111827;">' + esc(b.vehicle_model) + '</div>' +
+                '<div style="font-size:12px;color:#4b5563;margin-top:3px;display:inline-flex;align-items:center;gap:5px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>' + esc(b.seats) + ' Seats &bull; AC &bull; ' + esc(b.fuel_type ? String(b.fuel_type).toUpperCase() : b.vehicle_type) + ' &bull; ' + esc(b.vehicle_type) + '</span></div></div>' +
+              '</div>' +
+              '<div style="display:grid;gap:7px;font-size:12.5px;color:#374151;">' +
+                '<div style="display:flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;color:#6b7280;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span><strong style="color:#111827;">Passenger:</strong> ' + esc(b.customer_name) + '</span></div>' +
+                '<div style="display:flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;color:#6b7280;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span><strong style="color:#111827;">Contact:</strong> ' + esc(maskMobile(b.customer_mobile)) + '</span></div>' +
+                (b.customer_email ? '<div style="display:flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;color:#6b7280;"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span><strong style="color:#111827;">Email:</strong> ' + esc(b.customer_email) + '</span></div>' : '') +
+                '<div style="display:flex;align-items:flex-start;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;color:#6b7280;margin-top:2px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span><strong style="color:#111827;">Pickup Address:</strong> ' + esc(b.pickup_address) + '</span></div>' +
+              '</div>' +
+            '</div>' +
+            // Special Requests
+            '<div class="mb-det-card"><h4><span style="display:inline-flex;align-items:center;gap:6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>Special Requests</span></span></h4>' + reqHtml + '</div>' +
+            driverHtml +
+          '</div>' +
+          // RIGHT COLUMN
+          '<div style="display:grid;gap:14px;">' +
+            // Fare Breakdown
+            '<div class="mb-det-card" style="border-color:#fde68a;">' +
+              '<h4><span style="display:inline-flex;align-items:center;gap:6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg><span>Fare Breakdown</span></span></h4>' +
+              '<div style="display:grid;gap:8px;font-size:13px;color:#374151;">' +
+                '<div style="display:flex;justify-content:space-between;"><span>Base Fare</span><strong style="color:#111827;">' + fmtMoney(b.base_fare) + '</strong></div>' +
+                (Number(b.driver_charges) > 0 ? '<div style="display:flex;justify-content:space-between;"><span>Driver Allowance</span><strong style="color:#111827;">' + fmtMoney(b.driver_charges) + '</strong></div>' : '') +
+                (Number(b.late_night_charge) > 0 ? '<div style="display:flex;justify-content:space-between;color:#dc2626;"><span>Late Night Charges</span><strong>' + fmtMoney(b.late_night_charge) + '</strong></div>' : '') +
+                (Number(b.addons_charge) > 0 ? '<div style="display:flex;justify-content:space-between;"><span>Special Requests</span><strong style="color:#111827;">' + fmtMoney(b.addons_charge) + '</strong></div>' : '') +
+                '<div style="display:flex;justify-content:space-between;"><span>Inter-State Permit</span><strong style="color:#111827;">' + fmtMoney(b.interstate_permit_charge) + '</strong></div>' +
+              '</div>' +
+              '<div style="display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid #e5e7eb;font-size:15px;"><strong>Total Trip Fare</strong><strong>' + fmtMoney(b.total_fare) + '</strong></div>' +
+              '<div style="background:#fef9c3;border-radius:12px;padding:12px;margin-top:12px;display:grid;gap:6px;font-size:13px;">' +
+                '<div style="display:flex;justify-content:space-between;color:#15803d;"><strong>' + (payType === 'FULL' ? 'Paid (Full)' : 'Advance Paid') + '</strong><strong>' + fmtMoney(b.paid_amount) + '</strong></div>' +
+                '<div style="display:flex;justify-content:space-between;color:#111827;"><span>Balance to Driver</span><strong>' + fmtMoney(b.balance_amount) + '</strong></div>' +
+              '</div>' +
+              '<div style="font-size:11px;color:#6b7280;margin-top:10px;">Note: Toll &amp; parking charges are extra as per actuals.</div>' +
+            '</div>' +
+            // Payment Information
+            '<div class="mb-det-card">' +
+              '<h4><span style="display:inline-flex;align-items:center;gap:6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg><span>Payment Information</span></span><span class="mb-badge ' + payBadgeCls + '">' + esc(payLabel) + '</span></h4>' +
+              '<div style="display:grid;gap:8px;font-size:12.5px;color:#374151;">' +
+                '<div style="display:flex;justify-content:space-between;"><span>Amount Paid</span><strong style="color:#15803d;">' + fmtMoney(b.paid_amount) + '</strong></div>' +
+                '<div style="display:flex;justify-content:space-between;"><span>Payment Method</span><strong style="color:#111827;">Razorpay</strong></div>' +
+                (createdStr ? '<div style="display:flex;justify-content:space-between;"><span>Recorded On</span><strong style="color:#111827;">' + esc(createdStr) + '</strong></div>' : '') +
+                '<div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;">' +
+                  '<div style="min-width:0;"><div style="font-size:10px;color:#6b7280;font-weight:700;">PAYMENT REF ID</div><code id="det-pay-id" style="font-size:11.5px;color:#111827;word-break:break-all;">' + esc(b.razorpay_payment_id || 'N/A') + '</code></div>' +
+                  '<button type="button" id="det-copy-btn" class="mb-act-btn" style="padding:5px 10px;font-size:11px;flex-shrink:0;">Copy</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+      var footerHtml =
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+          '<button type="button" id="det-foot-rec" class="mb-det-btn-pri">&#11015; Download Receipt</button>' +
+          '<a href="' + waUrl + '" target="_blank" rel="noopener" class="mb-det-btn-wa"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink:0;"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.313-4.984-4.359-5.141-4.563-.156-.203-1.234-1.641-1.234-3.125 0-1.484.781-2.219 1.063-2.516.281-.297.609-.375.813-.375.203 0 .406.016.578.016.188 0 .438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.109.203-.156.344-.313.516-.156.172-.328.391-.469.531-.156.156-.313.328-.141.625.172.297.781 1.281 1.672 2.078 1.156 1.031 2.125 1.344 2.422 1.5.297.156.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.156.266.094 1.719.813 2.016.953.297.156.484.219.563.344.078.125.078.734-.172 1.438z"/></svg> WhatsApp Receipt</a>' +
+        '</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+          (upcoming
+            ? '<button type="button" id="det-foot-res" class="mb-det-btn-out"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Reschedule</button><button type="button" id="det-foot-can" class="mb-det-btn-red"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Cancel Booking</button>'
+            : '<a href="/" class="mb-det-btn-pri"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Book Again</a>') +
+        '</div>';
+
+      openModal('Booking Details', bodyHtml, {
+        wide: true,
+        sub: 'Reference: ' + esc(b.booking_ref),
+        footer: footerHtml
+      });
+
+      var copyBtn = document.getElementById('det-copy-btn');
+      if (copyBtn) copyBtn.addEventListener('click', function() {
+        var idTxt = b.razorpay_payment_id || '';
+        if (navigator.clipboard && idTxt) navigator.clipboard.writeText(idTxt).catch(function(){});
+        copyBtn.textContent = 'Copied!';
+        setTimeout(function() { copyBtn.textContent = 'Copy'; }, 1500);
+      });
+      var footRec = document.getElementById('det-foot-rec');
+      if (footRec) footRec.addEventListener('click', function() { printReceipt(b); });
+      var footRes = document.getElementById('det-foot-res');
+      if (footRes) footRes.addEventListener('click', function() { openActionModal(b, 'reschedule'); });
+      var footCan = document.getElementById('det-foot-can');
+      if (footCan) footCan.addEventListener('click', function() { openActionModal(b, 'cancel'); });
+    }
+
+    function openActionModal(b, actionType) {
+      var isCancel = actionType === 'cancel';
+      var todayStr = new Date().toISOString().split('T')[0];
+      openModal(isCancel ? 'Request Cancellation' : 'Request Reschedule',
+        '<p style="font-size:13px;color:#4b5563;margin:0 0 12px;">Booking Ref: <strong>' + esc(b.booking_ref) + '</strong></p>' +
+        (!isCancel ? '<div style="margin-bottom:10px;"><label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Preferred New Date *</label><input id="act-date" type="date" min="' + todayStr + '" value="' + esc(b.departure_date || '') + '" class="mb-input"/></div>' : '') +
+        '<div style="margin-bottom:10px;"><label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Reason</label><textarea id="act-reason" rows="2" class="mb-input" placeholder="Enter reason..."></textarea></div>' +
+        '<div id="act-err" style="display:none;font-size:12px;color:#dc2626;font-weight:600;margin-bottom:10px;"></div>' +
+        '<button id="act-submit-btn" type="button" class="ndt-btn-primary">' + (isCancel ? 'Submit Cancellation Request' : 'Submit Reschedule Request') + '</button>'
+      );
+      document.getElementById('act-submit-btn').addEventListener('click', async function() {
+        var btn = this;
+        var errEl = document.getElementById('act-err');
+        var newDate = document.getElementById('act-date') ? document.getElementById('act-date').value : '';
+        var reason = document.getElementById('act-reason').value.trim();
+        if (!isCancel && !newDate) {
+          errEl.textContent = 'Please select a preferred new date.';
+          errEl.style.display = 'block';
+          return;
+        }
+        errEl.style.display = 'none';
+        btn.disabled = true;
+        btn.textContent = 'Submitting...';
+        var r = await sb.updateBookingAction(b.booking_ref, actionType, {
+          reason: reason,
+          new_date: newDate
+        });
+        if (r.ok) {
+          b.booking_status = r.booking_status;
+          if (!isCancel && newDate) b.departure_date = newDate;
+          renderAll();
+          document.getElementById('mb-modal-body').innerHTML =
+            '<div style="text-align:center;padding:8px 4px;">' +
+            '<div style="width:44px;height:44px;border-radius:9999px;background:#dcfce7;color:#16a34a;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;margin:0 auto 10px;">&#10003;</div>' +
+            '<div style="font-size:15px;font-weight:800;color:#111827;margin-bottom:6px;">' + (isCancel ? 'Cancellation Request Submitted' : 'Reschedule Request Submitted') + '</div>' +
+            '<p style="font-size:13px;color:#4b5563;margin:0 0 14px;">Booking <strong>' + esc(b.booking_ref) + '</strong> has been updated to <strong>' + esc(r.booking_status.replace('_', ' ')) + '</strong>.</p>' +
+            (r.whatsappUrl ? '<a href="' + r.whatsappUrl + '" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;background:#16a34a;color:#fff;font-weight:700;font-size:13px;padding:10px 14px;border-radius:10px;text-decoration:none;margin-bottom:8px;">Notify Support on WhatsApp</a>' : '') +
+            '<button type="button" onclick="document.getElementById(\'mb-modal-close\').click()" class="ndt-btn-primary">Done</button>' +
+            '</div>';
+        } else {
+          btn.disabled = false;
+          btn.textContent = isCancel ? 'Submit Cancellation Request' : 'Submit Reschedule Request';
+          errEl.textContent = r.error || 'Could not update booking.';
+          errEl.style.display = 'block';
+        }
+      });
+    }
+
+    function renderBookings() {
+      var listEl = document.getElementById('mb-bookings-list');
+      var filtered = allBookings.filter(function(b) {
+        if (currentTab === 'UPCOMING' && !isUpcoming(b)) return false;
+        if (currentTab === 'CONFIRMED' && normStatus(b) !== 'CONFIRMED') return false;
+        if (currentTab === 'COMPLETED' && !isCompleted(b)) return false;
+        if (currentTab === 'CANCELLED' && !isCancelled(b)) return false;
+        if (searchRef && String(b.booking_ref || '').toLowerCase().indexOf(searchRef.toLowerCase()) === -1) return false;
+        return true;
+      });
+      filtered.sort(function(a, b) {
+        var ta = new Date(a.created_at || a.departure_date || 0).getTime();
+        var tb = new Date(b.created_at || b.departure_date || 0).getTime();
+        return sortOrder === 'oldest' ? ta - tb : tb - ta;
+      });
+
+      var visible = filtered.slice(0, pageSize);
+      document.getElementById('mb-load-more-wrap').style.display = filtered.length > pageSize ? 'block' : 'none';
+
+      if (visible.length === 0) {
+        listEl.innerHTML = '<div style="background:#fff;border:1px dashed #d1d5db;border-radius:16px;padding:36px 24px;text-align:center;color:#6b7280;">No matching bookings found. <a href="/" style="color:#ca8a04;font-weight:700;text-decoration:none;">Book a new cab &rarr;</a></div>';
+        return;
+      }
+
+      listEl.innerHTML = visible.map(function(b, idx) {
+        var waUrl = sb.buildWhatsAppUrl(b.customer_mobile, b, false);
+        var upcoming = isUpcoming(b);
+        return (
+          '<div class="mb-card">' +
+            '<!-- Desktop Card Layout -->' +
+            '<div class="mb-card-desk-wrap">' +
+              '<div class="mb-card-desk-grid">' +
+                '<img src="' + cabImg(b.vehicle_model) + '" alt="' + esc(b.vehicle_model) + '" loading="lazy" style="width:100%;max-width:100px;height:64px;object-fit:contain;background:#f8fafc;border-radius:12px;padding:4px;"/>' +
+                '<div>' +
+                  '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><strong style="font-size:14px;color:#111827;">' + esc(b.booking_ref) + '</strong><span class="mb-badge ' + badgeClass(b.booking_status) + '">' + esc(b.booking_status || 'CONFIRMED') + '</span></div>' +
+                  '<div style="font-size:12px;color:#6b7280;margin-top:2px;">' + esc(tripLabel(b.trip_type)) + '</div>' +
+                  '<div style="font-size:13px;font-weight:700;color:#111827;margin-top:3px;">' + esc(b.vehicle_model) + ' <span style="font-weight:500;color:#6b7280;font-size:12px;">&bull; ' + esc(b.seats) + ' Seats</span></div>' +
+                '</div>' +
+                '<div style="font-size:13px;min-width:0;">' +
+                  '<div style="display:flex;align-items:center;gap:6px;"><span style="width:8px;height:8px;border-radius:50%;background:#16a34a;flex-shrink:0;"></span><strong style="color:#111827;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(b.pickup_location) + '</strong></div>' +
+                  (b.drop_location ? '<div style="display:flex;align-items:center;gap:6px;margin-top:5px;"><span style="width:8px;height:8px;border-radius:50%;background:#dc2626;flex-shrink:0;"></span><strong style="color:#111827;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(b.drop_location) + '</strong></div>' : '') +
+                '</div>' +
+                '<div style="font-size:12px;">' +
+                  '<div><div style="color:#6b7280;">Travel Date</div><strong style="color:#111827;">' + esc(b.departure_date) + '</strong></div>' +
+                  '<div style="margin-top:4px;"><div style="color:#6b7280;">Pickup Time</div><strong style="color:#111827;">' + esc(b.pickup_time) + '</strong></div>' +
+                '</div>' +
+                '<div style="background:#fffbeb;border:1px solid #fef08a;border-radius:10px;padding:8px 10px;">' +
+                  '<div style="font-size:11px;color:#6b7280;font-weight:600;">' + (b.payment_type === 'FULL' ? 'Full Paid' : 'Advance Paid') + '</div>' +
+                  '<div style="font-size:14px;font-weight:800;color:#15803d;margin-top:2px;">' + fmtMoney(b.paid_amount) + ' <span style="color:#4b5563;font-weight:600;font-size:12px;">/ ' + fmtMoney(b.total_fare) + '</span></div>' +
+                '</div>' +
+                '<button type="button" class="mb-act-btn mb-det-btn" data-idx="' + idx + '" style="padding:6px;border-radius:50%;width:30px;height:30px;justify-content:center;">&rsaquo;</button>' +
+              '</div>' +
+              '<div class="mb-card-actions">' +
+                '<div class="mb-act-group">' +
+                  '<button type="button" class="mb-act-btn mb-det-btn" data-idx="' + idx + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> View Details</button>' +
+                  '<button type="button" class="mb-act-btn mb-rec-btn" data-idx="' + idx + '">&#11015; Download Receipt</button>' +
+                  '<a href="' + waUrl + '" target="_blank" rel="noopener" class="mb-act-btn mb-act-wa"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink:0;"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.313-4.984-4.359-5.141-4.563-.156-.203-1.234-1.641-1.234-3.125 0-1.484.781-2.219 1.063-2.516.281-.297.609-.375.813-.375.203 0 .406.016.578.016.188 0 .438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.109.203-.156.344-.313.516-.156.172-.328.391-.469.531-.156.156-.313.328-.141.625.172.297.781 1.281 1.672 2.078 1.156 1.031 2.125 1.344 2.422 1.5.297.156.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.156.266.094 1.719.813 2.016.953.297.156.484.219.563.344.078.125.078.734-.172 1.438z"/></svg> WhatsApp Receipt</a>' +
+                '</div>' +
+                '<div class="mb-act-group">' +
+                  (upcoming
+                    ? '<button type="button" class="mb-act-btn mb-res-btn" data-idx="' + idx + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Reschedule</button><button type="button" class="mb-act-btn mb-act-cancel mb-can-btn" data-idx="' + idx + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Cancel Booking</button>'
+                    : '<a href="/" class="mb-act-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Book Again</a>') +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<!-- Mobile Card Layout (matches reference) -->' +
+            '<div class="mb-card-mob">' +
+              '<div class="mb-mob-head">' +
+                '<img src="' + cabImg(b.vehicle_model) + '" alt="' + esc(b.vehicle_model) + '" loading="lazy" class="mb-mob-car"/>' +
+                '<div style="min-width:0;">' +
+                  '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><strong style="font-size:13px;color:#111827;">' + esc(b.booking_ref) + '</strong><span class="mb-badge ' + badgeClass(b.booking_status) + '">' + esc(b.booking_status || 'CONFIRMED') + '</span></div>' +
+                  '<div style="font-size:11px;color:#6b7280;margin-top:2px;">' + esc(tripLabel(b.trip_type)) + '</div>' +
+                  '<div style="font-size:12px;font-weight:700;color:#111827;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(b.vehicle_model) + ' <span style="font-weight:500;color:#6b7280;font-size:11px;">&bull; ' + esc(b.seats) + ' Seats</span></div>' +
+                '</div>' +
+                '<button type="button" class="mb-act-btn mb-det-btn" data-idx="' + idx + '" style="padding:0;border-radius:50%;width:28px;height:28px;justify-content:center;font-size:16px;">&rsaquo;</button>' +
+              '</div>' +
+              '<div class="mb-mob-mid">' +
+                '<div class="mb-mob-route" style="position:relative;">' +
+                  '<div style="position:relative;display:flex;align-items:center;gap:6px;"><span style="position:relative;z-index:1;width:7px;height:7px;border-radius:50%;background:#16a34a;flex-shrink:0;"></span><span class="mb-mob-route-txt">' + esc(b.pickup_location) + '</span></div>' +
+                  (b.drop_location ? '<div style="position:relative;display:flex;align-items:center;gap:6px;margin-top:6px;"><span style="position:absolute;left:2.5px;top:-8px;height:11px;border-left:2px dotted #cbd5e1;"></span><span style="position:relative;z-index:1;width:7px;height:7px;border-radius:50%;background:#dc2626;flex-shrink:0;"></span><span class="mb-mob-route-txt">' + esc(b.drop_location) + '</span></div>' : '') +
+                '</div>' +
+                '<div class="mb-mob-sched">' +
+                  '<div style="display:flex;align-items:center;gap:5px;white-space:nowrap;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>' + esc(b.departure_date) + '</span></div>' +
+                  '<div style="display:flex;align-items:center;gap:5px;white-space:nowrap;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>' + esc(b.pickup_time) + '</span></div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="mb-mob-foot">' +
+                '<div class="mb-mob-pay">' +
+                  '<span style="font-size:16px;flex-shrink:0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"/></svg></span>' +
+                  '<div style="min-width:0;line-height:1.25;">' +
+                    '<div style="font-size:10px;color:#6b7280;font-weight:600;">' + (b.payment_type === 'FULL' ? 'Full Paid' : 'Advance Paid') + '</div>' +
+                    '<div style="font-size:11.5px;font-weight:800;color:#15803d;white-space:nowrap;">' + fmtMoney(b.paid_amount) + ' <span style="color:#4b5563;font-weight:600;font-size:10px;">/ ' + fmtMoney(b.total_fare) + '</span></div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="mb-mob-acts">' +
+                  '<button type="button" class="mb-mob-act mb-det-btn" data-idx="' + idx + '"><span style="font-size:13px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span><span>Details</span></button>' +
+                  '<button type="button" class="mb-mob-act mb-rec-btn" data-idx="' + idx + '"><span style="font-size:13px;">&#11015;</span><span>Receipt</span></button>' +
+                  '<a href="' + waUrl + '" target="_blank" rel="noopener" class="mb-mob-act wa"><span style="font-size:13px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink:0;"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.313-4.984-4.359-5.141-4.563-.156-.203-1.234-1.641-1.234-3.125 0-1.484.781-2.219 1.063-2.516.281-.297.609-.375.813-.375.203 0 .406.016.578.016.188 0 .438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.109.203-.156.344-.313.516-.156.172-.328.391-.469.531-.156.156-.313.328-.141.625.172.297.781 1.281 1.672 2.078 1.156 1.031 2.125 1.344 2.422 1.5.297.156.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.156.266.094 1.719.813 2.016.953.297.156.484.219.563.344.078.125.078.734-.172 1.438z"/></svg></span><span>WhatsApp</span></a>' +
+                  (upcoming
+                    ? '<button type="button" class="mb-mob-act can mb-can-btn" data-idx="' + idx + '"><span style="font-size:13px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></span><span>Cancel</span></button>'
+                    : '<a href="/" class="mb-mob-act"><span style="font-size:13px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></span><span>Book</span></a>') +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+
+      listEl.querySelectorAll('.mb-det-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() { openDetailsModal(visible[Number(btn.getAttribute('data-idx'))]); });
+      });
+      listEl.querySelectorAll('.mb-rec-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() { printReceipt(visible[Number(btn.getAttribute('data-idx'))]); });
+      });
+      listEl.querySelectorAll('.mb-res-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() { openActionModal(visible[Number(btn.getAttribute('data-idx'))], 'reschedule'); });
+      });
+      listEl.querySelectorAll('.mb-can-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() { openActionModal(visible[Number(btn.getAttribute('data-idx'))], 'cancel'); });
+      });
+    }
+
+    function renderPayments() {
+      var el = document.getElementById('mb-payments-list');
+      if (allBookings.length === 0) {
+        el.innerHTML = '<div class="mb-card" style="color:#6b7280;text-align:center;">No payment transactions yet.</div>';
+        return;
+      }
+      el.innerHTML = allBookings.map(function(b) {
+        return '<div class="mb-card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">' +
+          '<div><strong style="font-size:14px;">' + esc(b.booking_ref) + '</strong><div style="font-size:12px;color:#6b7280;margin-top:2px;">Razorpay ID: <code>' + esc(b.razorpay_payment_id) + '</code> &bull; ' + esc(b.departure_date) + '</div></div>' +
+          '<div style="text-align:right;"><div style="font-size:15px;font-weight:800;color:#15803d;">' + fmtMoney(b.paid_amount) + '</div><span class="mb-badge mb-b-confirmed">' + esc(b.payment_status || 'PAID') + '</span></div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function renderAll() {
+      updateStatsAndTabCounts();
+      renderBookings();
+      renderPayments();
+    }
+
+    document.querySelectorAll('#mb-status-tabs .mb-pill-tab').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('#mb-status-tabs .mb-pill-tab').forEach(function(x) { x.classList.remove('active'); });
+        btn.classList.add('active');
+        currentTab = btn.getAttribute('data-tab');
+        renderBookings();
+      });
+    });
+    document.getElementById('mb-search-ref').addEventListener('input', function(ev) {
+      searchRef = ev.target.value.trim();
+      renderBookings();
+    });
+    document.getElementById('mb-sort-order').addEventListener('change', function(ev) {
+      sortOrder = ev.target.value;
+      renderBookings();
+    });
+    document.getElementById('mb-load-more-btn').addEventListener('click', function() {
+      pageSize += 6;
+      renderBookings();
+    });
+
+    renderAll();
+  });
+});
+</script>
+
+<script src="/assets/supabase-config.js"></script>
+<script src="/assets/supabase-client.js?v=20261213-2" defer></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
+</body>
+</html>

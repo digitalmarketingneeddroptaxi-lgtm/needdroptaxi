@@ -1,0 +1,6 @@
+{
+  "name": "resend",
+  "displayName": "Resend Email MCP",
+  "description": "Connects Antigravity to Resend's remote MCP server (https://mcp.resend.com/mcp) to send emails, verify domains, and inspect email logs.",
+  "version": "1.0.0"
+}

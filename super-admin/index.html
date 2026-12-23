@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Super Admin Dashboard | Need Drop Taxi</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --navy: #111827;
+      --navy-2: #1f2937;
+      --yellow: #FFC800;
+      --yellow-dark: #eab308;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #64748B;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+    .sa-shell { display: flex; min-height: 100vh; }
+    /* Sidebar */
+    .sa-side {
+      width: 256px; background: var(--navy); color: #cbd5e1; display: flex; flex-direction: column;
+      position: fixed; top: 0; bottom: 0; left: 0; z-index: 40; transition: transform .25s ease, width .2s ease;
+    }
+    .sa-side-head { padding: 18px 18px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .sa-side-nav { flex: 1; overflow-y: auto; padding: 12px 10px; }
+    .sa-nav-grp { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #64748b; padding: 12px 12px 6px; }
+    .sa-nav-btn {
+      width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px;
+      border: none; background: transparent; color: #cbd5e1; font-size: 13.5px; font-weight: 600; cursor: pointer; text-align: left; margin-bottom: 2px;
+    }
+    .sa-nav-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .sa-nav-btn.active { background: var(--yellow); color: #111827; font-weight: 700; }
+    .sa-side-foot {
+      margin: 10px; padding: 14px; border-radius: 14px; background: linear-gradient(180deg, #1f2937 0%, #fffbeb 100%);
+      text-align: center; color: #111827;
+    }
+    /* Main */
+    .sa-main { flex: 1; margin-left: 256px; min-width: 0; display: flex; flex-direction: column; }
+    .sa-top {
+      background: #fff; border-bottom: 1px solid var(--border); padding: 12px 22px; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 30;
+    }
+    .sa-burger { display: none; background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; cursor: pointer; }
+    .sa-content { padding: 20px 22px 40px; max-width: 1440px; width: 100%; margin: 0 auto; }
+    .sa-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .sa-kpi {
+      background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; align-items: flex-start; gap: 12px;
+      box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+    }
+    .sa-kpi-ico { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sa-grid-3 { display: grid; grid-template-columns: 1.5fr 1fr 0.8fr; gap: 16px; margin-bottom: 18px; }
+    .sa-grid-2 { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; margin-bottom: 18px; }
+    .sa-grid-eq3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .sa-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 18px; box-shadow: 0 1px 3px rgba(15,23,42,0.04); }
+    .sa-card-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .sa-card-h h3 { margin: 0; font-size: 15px; font-weight: 800; color: var(--text); display: inline-flex; align-items: center; gap: 8px; }
+    .sa-btn-y { background: var(--yellow); color: #111827; border: none; border-radius: 10px; padding: 10px 14px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .sa-btn-o { background: #fff; color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 14px; font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .sa-btn-o:hover { background: #f8fafc; }
+    .sa-table-wrap { overflow-x: auto; }
+    table.sa-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.sa-tbl th { text-align: left; padding: 10px 10px; color: var(--muted); font-size: 11.5px; font-weight: 700; text-transform: uppercase; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    table.sa-tbl td { padding: 11px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    .sa-badge { display: inline-block; padding: 3px 10px; border-radius: 9999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+    .b-conf { background: #dcfce7; color: #15803d; }
+    .b-prog { background: #dbeafe; color: #1d4ed8; }
+    .b-comp { background: #ede9fe; color: #6d28d9; }
+    .b-canc { background: #fee2e2; color: #b91c1c; }
+    .b-pend { background: #fef3c7; color: #b45309; }
+    .sa-input { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 13px; outline: none; }
+    .sa-input:focus { border-color: var(--yellow-dark); }
+    .sa-modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; z-index: 60; padding: 16px; }
+    .sa-modal-bg.open { display: flex; }
+    .sa-modal { background: #fff; border-radius: 18px; max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 20px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+    .sa-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 35; }
+    @media (max-width: 1200px) {
+      .sa-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .sa-grid-3 { grid-template-columns: 1fr; }
+      .sa-grid-2 { grid-template-columns: 1fr; }
+      .sa-grid-eq3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 960px) {
+      .sa-side { transform: translateX(-100%); }
+      .sa-side.open { transform: translateX(0); }
+      .sa-overlay.open { display: block; }
+      .sa-main { margin-left: 0; }
+      .sa-burger { display: inline-flex; }
+      .sa-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .sa-kpis { grid-template-columns: 1fr; }
+      .sa-content { padding: 14px 12px 32px; }
+      .sa-top { padding: 10px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="sa-overlay" class="sa-overlay"></div>
+  <div class="sa-shell">
+    <!-- Left Sidebar -->
+    <aside id="sa-side" class="sa-side">
+      <div class="sa-side-head">
+        <a href="/" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:#fff;">
+          <img src="/_astro/new-ndt-logo.CtGCGo4n_1vYPiX.svg" alt="Need Drop Taxi" style="height:34px;background:#fff;padding:4px 8px;border-radius:8px;" />
+        </a>
+        <button id="sa-side-close" type="button" style="display:none;background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer;">&times;</button>
+      </div>
+      <nav class="sa-side-nav" id="sa-nav">
+        <div class="sa-nav-grp">Main Menu</div>
+        <button class="sa-nav-btn active" data-view="dashboard"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><span>Dashboard</span></button>
+        <button class="sa-nav-btn" data-view="bookings"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span>Bookings</span></button>
+        <button class="sa-nav-btn" data-view="customers"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>Customers</span></button>
+        <button class="sa-nav-btn" data-view="drivers"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span>Drivers</span></button>
+        <button class="sa-nav-btn" data-view="vehicles"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg></span><span>Vehicles</span></button>
+        <button class="sa-nav-btn" data-view="fares"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span><span>Fare Management</span></button>
+        <button class="sa-nav-btn" data-view="payments"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></span><span>Payments</span></button>
+        <button class="sa-nav-btn" data-view="notifications"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span><span>Notifications</span></button>
+        <button class="sa-nav-btn" data-view="reports"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span><span>Reports &amp; Analytics</span></button>
+        <button class="sa-nav-btn" data-view="settings"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span>System Settings</span></button>
+        <div class="sa-nav-grp">Admin Access</div>
+        <button class="sa-nav-btn" data-view="admin-users"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Admin Users</span></button>
+        <button class="sa-nav-btn" data-view="roles"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></span><span>Roles &amp; Permissions</span></button>
+        <button class="sa-nav-btn" data-view="logs"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span><span>Activity Logs</span></button>
+      </nav>
+      <div class="sa-side-foot">
+        <img src="/images/cabs/maruti-dzire.jpg" alt="Need Drop Taxi" style="height:48px;object-fit:contain;margin:0 auto 6px;display:block;border-radius:8px;" />
+        <div style="font-weight:800;font-size:13px;">Need Drop Taxi</div>
+        <div style="font-size:11px;color:#475569;">Super Admin Panel v1.0.0</div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="sa-main">
+      <header class="sa-top">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button id="sa-burger" class="sa-burger" type="button" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+          <div>
+            <div style="font-size:18px;font-weight:800;color:#0f172a;">Super Admin Dashboard</div>
+            <div style="font-size:12px;color:#64748b;">Complete overview and control of Need Drop Taxi operations</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <select id="sa-range" class="sa-input" style="width:auto;font-weight:600;">
+            <option value="30">Last 30 Days</option>
+            <option value="7">Last 7 Days</option>
+            <option value="all">All Time</option>
+          </select>
+          <div id="sa-admin-pill" style="display:flex;align-items:center;gap:8px;background:#f8fafc;border:1px solid var(--border);border-radius:9999px;padding:4px 12px 4px 6px;">
+            <span style="width:28px;height:28px;border-radius:50%;background:var(--yellow);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;">SA</span>
+            <div style="font-size:12px;line-height:1.2;">
+              <div style="font-weight:700;">Super Admin</div>
+              <div id="sa-admin-email" style="color:#64748b;font-size:11px;">Checking session...</div>
+            </div>
+          </div>
+          <button id="sa-logout" type="button" class="sa-btn-o" style="padding:7px 12px;font-size:12px;">Sign Out</button>
+        </div>
+      </header>
+
+      <main class="sa-content">
+        <!-- DASHBOARD VIEW -->
+        <section id="view-dashboard" class="sa-view">
+          <div class="sa-kpis">
+            <div class="sa-kpi"><div class="sa-kpi-ico" style="background:#fef3c7;color:#b45309;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div><div style="font-size:12px;color:#64748b;font-weight:600;">Total Bookings</div><div id="kpi-total" style="font-size:24px;font-weight:800;margin:2px 0;">0</div><div id="kpi-total-sub" style="font-size:11px;color:#16a34a;font-weight:700;">Live DB</div></div></div>
+            <div class="sa-kpi"><div class="sa-kpi-ico" style="background:#dcfce7;color:#15803d;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg></div><div><div style="font-size:12px;color:#64748b;font-weight:600;">Confirmed</div><div id="kpi-conf" style="font-size:24px;font-weight:800;margin:2px 0;">0</div><div style="font-size:11px;color:#15803d;font-weight:700;">Active</div></div></div>
+            <div class="sa-kpi"><div class="sa-kpi-ico" style="background:#dbeafe;color:#1d4ed8;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg></div><div><div style="font-size:12px;color:#64748b;font-weight:600;">In Progress</div><div id="kpi-prog" style="font-size:24px;font-weight:800;margin:2px 0;">0</div><div style="font-size:11px;color:#1d4ed8;font-weight:700;">On Trip</div></div></div>
+            <div class="sa-kpi"><div class="sa-kpi-ico" style="background:#ede9fe;color:#6d28d9;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div><div><div style="font-size:12px;color:#64748b;font-weight:600;">Completed</div><div id="kpi-comp" style="font-size:24px;font-weight:800;margin:2px 0;">0</div><div style="font-size:11px;color:#6d28d9;font-weight:700;">Finished</div></div></div>
+            <div class="sa-kpi"><div class="sa-kpi-ico" style="background:#fee2e2;color:#b91c1c;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div><div><div style="font-size:12px;color:#64748b;font-weight:600;">Cancelled</div><div id="kpi-canc" style="font-size:24px;font-weight:800;margin:2px 0;">0</div><div style="font-size:11px;color:#b91c1c;font-weight:700;">Cancelled</div></div></div>
+          </div>
+
+          <div class="sa-grid-3">
+            <div class="sa-card">
+              <div class="sa-card-h"><h3>Booking Trends</h3><span style="font-size:12px;color:#64748b;">Bookings &amp; Revenue</span></div>
+              <div style="height:220px;"><canvas id="chart-trends"></canvas></div>
+            </div>
+            <div class="sa-card" style="background:linear-gradient(180deg,#fffbeb 0%,#ffffff 60%);">
+              <div class="sa-card-h"><h3>Revenue Overview</h3></div>
+              <div id="rev-total" style="font-size:28px;font-weight:800;color:#0f172a;margin-bottom:12px;">&#8377;0</div>
+              <div style="display:grid;gap:8px;font-size:13px;">
+                <div style="display:flex;justify-content:space-between;"><span style="color:#64748b;">Advance Payments (Online)</span><strong id="rev-adv" style="color:#16a34a;">&#8377;0</strong></div>
+                <div style="display:flex;justify-content:space-between;"><span style="color:#64748b;">Balance to Driver</span><strong id="rev-bal" style="color:#ea580c;">&#8377;0</strong></div>
+                <div style="display:flex;justify-content:space-between;padding-top:8px;border-top:1px solid var(--border);"><span style="font-weight:700;">Total Trip Fare</span><strong id="rev-fare">&#8377;0</strong></div>
+              </div>
+            </div>
+            <div class="sa-card">
+              <div class="sa-card-h"><h3>Quick Actions</h3></div>
+              <div style="display:grid;gap:9px;">
+                <button class="sa-btn-y" type="button" onclick="openQuickModal('booking')">+ Create Booking</button>
+                <button class="sa-btn-o" type="button" onclick="openQuickModal('customer')">Add Customer</button>
+                <button class="sa-btn-o" type="button" onclick="openQuickModal('driver')">Add Driver</button>
+                <button class="sa-btn-o" type="button" onclick="openQuickModal('vehicle')">Add Vehicle</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sa-grid-2">
+            <div class="sa-card">
+              <div class="sa-card-h">
+                <h3>Recent Bookings</h3>
+                <button class="sa-btn-o" type="button" onclick="switchView('bookings')" style="padding:6px 12px;font-size:12px;">View All &rarr;</button>
+              </div>
+              <div class="sa-table-wrap">
+                <table class="sa-tbl">
+                  <thead><tr><th>Booking Ref</th><th>Customer</th><th>Route</th><th>Trip Date</th><th>Amount</th><th>Status</th></tr></thead>
+                  <tbody id="recent-bookings-body"><tr><td colspan="6" style="color:#64748b;">Loading bookings...</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="sa-card">
+              <div class="sa-card-h"><h3>Booking Status Distribution</h3></div>
+              <div style="height:210px;display:flex;align-items:center;justify-content:center;"><canvas id="chart-dist"></canvas></div>
+            </div>
+          </div>
+
+          <div class="sa-grid-eq3">
+            <div class="sa-card">
+              <div class="sa-card-h"><h3>Fleet &amp; Driver Overview</h3></div>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;">
+                <div style="background:#fefce8;border-radius:12px;padding:12px;"><div style="font-size:11px;color:#64748b;font-weight:700;">Vehicles</div><div style="font-size:22px;font-weight:800;margin-top:4px;">8</div><div style="font-size:11px;color:#16a34a;">Fleet Models</div></div>
+                <div style="background:#f0fdf4;border-radius:12px;padding:12px;"><div style="font-size:11px;color:#64748b;font-weight:700;">Drivers</div><div id="drv-count" style="font-size:22px;font-weight:800;margin-top:4px;">0</div><div style="font-size:11px;color:#16a34a;">Registered</div></div>
+                <div style="background:#eff6ff;border-radius:12px;padding:12px;"><div style="font-size:11px;color:#64748b;font-weight:700;">Active Trips</div><div id="act-trips" style="font-size:22px;font-weight:800;margin-top:4px;">0</div><div style="font-size:11px;color:#1d4ed8;">Live</div></div>
+              </div>
+            </div>
+            <div class="sa-card">
+              <div class="sa-card-h"><h3>Top Routes</h3></div>
+              <div id="top-routes-list" style="display:grid;gap:8px;font-size:13px;">Loading...</div>
+            </div>
+            <div class="sa-card">
+              <div class="sa-card-h"><h3>System Overview</h3></div>
+              <div style="display:grid;gap:8px;font-size:13px;">
+                <div style="display:flex;justify-content:space-between;"><span style="color:#64748b;">Unique Customers</span><strong id="sys-custs">0</strong></div>
+                <div style="display:flex;justify-content:space-between;"><span style="color:#64748b;">Total Revenue (All Time)</span><strong id="sys-rev">&#8377;0</strong></div>
+                <div style="display:flex;justify-content:space-between;"><span style="color:#64748b;">Supabase DB</span><span class="sa-badge b-conf">Connected</span></div>
+                <div style="display:flex;justify-content:space-between;"><span style="color:#64748b;">Email &amp; SMS</span><span class="sa-badge b-conf">Healthy</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- BOOKINGS VIEW -->
+        <section id="view-bookings" class="sa-view" style="display:none;">
+          <div class="sa-card">
+            <div class="sa-card-h">
+              <h3>All Bookings</h3>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input id="bk-search" class="sa-input" placeholder="Search ref, name, route..." style="width:220px;" />
+                <select id="bk-status" class="sa-input" style="width:150px;">
+                  <option value="ALL">All Statuses</option>
+                  <option value="CONFIRMED">Confirmed</option>
+                  <option value="IN_PROGRESS">In Progress</option>
+                  <option value="COMPLETED">Completed</option>
+                  <option value="CANCELLED">Cancelled</option>
+                </select>
+                <button class="sa-btn-y" type="button" onclick="exportBookingsCsv()">Export CSV</button>
+              </div>
+            </div>
+            <div class="sa-table-wrap">
+              <table class="sa-tbl">
+                <thead><tr><th>Booking Ref</th><th>Customer</th><th>Route</th><th>Date &amp; Time</th><th>Vehicle</th><th>Total</th><th>Paid</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="all-bookings-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VEHICLES VIEW -->
+        <section id="view-vehicles" class="sa-view" style="display:none;">
+          <div class="sa-card">
+            <div class="sa-card-h"><h3>Need Drop Taxi Fleet (8 Models)</h3></div>
+            <div class="sa-table-wrap">
+              <table class="sa-tbl">
+                <thead><tr><th>Vehicle</th><th>Category</th><th>Seats</th><th>Fuel</th><th>AC</th><th>Status</th></tr></thead>
+                <tbody id="fleet-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- GENERIC MODULE PLACEHOLDER FOR REMAINING TABS -->
+        <section id="view-module" class="sa-view" style="display:none;">
+          <div class="sa-card" id="module-card"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="sa-modal-bg" class="sa-modal-bg">
+    <div class="sa-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 id="sa-modal-title" style="margin:0;font-size:17px;font-weight:800;">Details</h3>
+        <button id="sa-modal-close" type="button" style="background:#f1f5f9;border:none;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;">&times;</button>
+      </div>
+      <div id="sa-modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/assets/supabase-config.js"></script>
+  <script src="/assets/supabase-client.js?v=20261220" defer></script>
+  <script>
+    (function() {
+      var allBookings = [];
+      var allDrivers = [];
+      var trendsChart = null, distChart = null;
+      var FLEET = [
+        { model: 'Maruti WagonR', cat: 'Hatchback', seats: 4, fuel: 'CNG', ac: 'AC' },
+        { model: 'Maruti Dzire', cat: 'Sedan', seats: 4, fuel: 'CNG', ac: 'AC' },
+        { model: 'Maruti Dzire', cat: 'Sedan', seats: 4, fuel: 'Diesel', ac: 'AC' },
+        { model: 'Toyota Etios', cat: 'Sedan', seats: 4, fuel: 'Diesel', ac: 'AC' },
+        { model: 'Maruti Ertiga', cat: 'SUV', seats: 6, fuel: 'Diesel', ac: 'AC' },
+        { model: 'Toyota Innova', cat: 'MUV', seats: 6, fuel: 'Diesel', ac: 'AC' },
+        { model: 'Toyota Innova', cat: 'MUV', seats: 7, fuel: 'Diesel', ac: 'AC' },
+        { model: 'Toyota Innova Crysta', cat: 'Premium MUV', seats: 7, fuel: 'Diesel', ac: 'AC' }
+      ];
+
+      function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+      function inr(n) { return '&#8377;' + Number(n || 0).toLocaleString('en-IN'); }
+      function norm(b) { return String(b.booking_status || 'CONFIRMED').toUpperCase(); }
+      function badgeCls(s) {
+        if (s.indexOf('CANCEL') !== -1) return 'b-canc';
+        if (s.indexOf('COMPLET') !== -1) return 'b-comp';
+        if (s.indexOf('PROG') !== -1 || s.indexOf('START') !== -1) return 'b-prog';
+        if (s.indexOf('PEND') !== -1 || s.indexOf('RESCHED') !== -1) return 'b-pend';
+        return 'b-conf';
+      }
+
+      // Sidebar mobile toggle
+      var side = document.getElementById('sa-side'), overlay = document.getElementById('sa-overlay');
+      document.getElementById('sa-burger').addEventListener('click', function() { side.classList.add('open'); overlay.classList.add('open'); });
+      overlay.addEventListener('click', function() { side.classList.remove('open'); overlay.classList.remove('open'); });
+
+      window.switchView = function(view) {
+        document.querySelectorAll('.sa-nav-btn').forEach(function(b) { b.classList.toggle('active', b.getAttribute('data-view') === view); });
+        document.querySelectorAll('.sa-view').forEach(function(s) { s.style.display = 'none'; });
+        side.classList.remove('open'); overlay.classList.remove('open');
+        if (view === 'dashboard') { document.getElementById('view-dashboard').style.display = 'block'; return; }
+        if (view === 'bookings') { document.getElementById('view-bookings').style.display = 'block'; renderAllBookings(); return; }
+        if (view === 'vehicles') { document.getElementById('view-vehicles').style.display = 'block'; renderFleet(); return; }
+        document.getElementById('view-module').style.display = 'block';
+        renderModule(view);
+      };
+
+      document.querySelectorAll('.sa-nav-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() { switchView(btn.getAttribute('data-view')); });
+      });
+
+      function renderFleet() {
+        document.getElementById('fleet-body').innerHTML = FLEET.map(function(f) {
+          return '<tr><td><strong>' + esc(f.model) + '</strong></td><td>' + esc(f.cat) + '</td><td>' + f.seats + ' Seats</td><td>' + esc(f.fuel) + '</td><td>' + esc(f.ac) + '</td><td><span class="sa-badge b-conf">Active</span></td></tr>';
+        }).join('');
+      }
+
+      function renderModule(view) {
+        var titles = {
+          customers: 'Customers Directory', drivers: 'Drivers Management', fares: 'Fare & Inter-State Permit Management',
+          payments: 'Payments & Razorpay Transactions', notifications: 'Notifications (Resend, TextBee SMS & WhatsApp)',
+          reports: 'Reports & Analytics', settings: 'System Settings', 'admin-users': 'Admin Users',
+          roles: 'Roles & Permissions', logs: 'Activity Logs'
+        };
+        var body = '<div class="sa-card-h"><h3>' + (titles[view] || view) + '</h3></div>';
+        if (view === 'customers') {
+          var seen = {}, custs = [];
+          allBookings.forEach(function(b) {
+            var k = b.customer_email || b.customer_mobile || b.customer_name;
+            if (k && !seen[k]) { seen[k] = true; custs.push(b); }
+          });
+          body += '<div class="sa-table-wrap"><table class="sa-tbl"><thead><tr><th>Name</th><th>Mobile</th><th>Email</th><th>Last Route</th></tr></thead><tbody>' +
+            (custs.length ? custs.map(function(c) { return '<tr><td><strong>' + esc(c.customer_name) + '</strong></td><td>' + esc(c.customer_mobile) + '</td><td>' + esc(c.customer_email) + '</td><td>' + esc(c.pickup_location) + ' &rarr; ' + esc(c.drop_location || 'Local') + '</td></tr>'; }).join('') : '<tr><td colspan="4">No customers found.</td></tr>') +
+            '</tbody></table></div>';
+        } else if (view === 'drivers') {
+          body = '<div class="sa-card-h"><h3>Drivers Management</h3><button class="sa-btn-y" type="button" onclick="openQuickModal(\'driver\')">+ Add Driver</button></div>';
+          body += '<div class="sa-table-wrap"><table class="sa-tbl"><thead><tr><th>Driver Name</th><th>Mobile</th><th>Email</th><th>Vehicle</th><th>Reg No.</th><th>Portal Access</th><th>Status</th><th>Action</th></tr></thead><tbody>' +
+            (allDrivers.length ? allDrivers.map(function(d) {
+              var st = String(d.status || 'AVAILABLE').toUpperCase();
+              var bCls = st === 'AVAILABLE' ? 'b-conf' : (st === 'ASSIGNED' ? 'b-prog' : 'b-canc');
+              var linkedBadge = d.user_id ? '<span class="sa-badge b-conf">Linked</span>' : '<span class="sa-badge b-pend">Unlinked</span>';
+              return '<tr><td><strong>' + esc(d.full_name) + '</strong></td><td>' + esc(d.mobile) + '</td><td>' + esc(d.email || '—') + '</td><td>' + esc(d.vehicle_model) + '</td><td style="font-family:monospace;">' + esc(d.vehicle_number || '—') + '</td><td>' + linkedBadge + '</td><td><span class="sa-badge ' + bCls + '">' + esc(st) + '</span></td><td><button class="sa-btn-o" type="button" style="padding:4px 10px;font-size:12px;" onclick="toggleDriverStatus(\'' + esc(d.id) + '\',\'' + esc(st) + '\')">' + (st === 'AVAILABLE' ? 'Set Inactive' : 'Set Available') + '</button></td></tr>';
+            }).join('') : '<tr><td colspan="8" style="color:#64748b;">No drivers added yet. Click <strong>+ Add Driver</strong> to onboard your first driver.</td></tr>') +
+            '</tbody></table></div>';
+        } else if (view === 'payments') {
+          body += '<div class="sa-table-wrap"><table class="sa-tbl"><thead><tr><th>Booking Ref</th><th>Razorpay ID</th><th>Type</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead><tbody>' +
+            (allBookings.length ? allBookings.map(function(b) { return '<tr><td><strong>' + esc(b.booking_ref) + '</strong></td><td style="font-family:monospace;font-size:12px;">' + esc(b.razorpay_payment_id || '—') + '</td><td>' + esc(b.payment_type) + '</td><td style="color:#16a34a;font-weight:700;">' + inr(b.paid_amount) + '</td><td style="color:#ea580c;font-weight:700;">' + inr(b.balance_amount) + '</td><td><span class="sa-badge b-conf">' + esc(b.payment_status || 'PAID') + '</span></td></tr>'; }).join('') : '<tr><td colspan="6">No payment records.</td></tr>') +
+            '</tbody></table></div>';
+        } else if (view === 'fares') {
+          body += '<div class="sa-table-wrap"><table class="sa-tbl"><thead><tr><th>State / Corridor</th><th>Permit Charge (One-Time)</th><th>Applies To</th><th>Status</th></tr></thead><tbody>' +
+            '<tr><td><strong>Tamil Nadu &rarr; Kerala</strong></td><td>&#8377;500 – &#8377;800</td><td>One-Way &amp; Round-Trip</td><td><span class="sa-badge b-conf">Active</span></td></tr>' +
+            '<tr><td><strong>Tamil Nadu &rarr; Pondicherry</strong></td><td>&#8377;400</td><td>One-Way &amp; Round-Trip</td><td><span class="sa-badge b-conf">Active</span></td></tr>' +
+            '<tr><td><strong>Tamil Nadu &rarr; Andhra Pradesh</strong></td><td>&#8377;400 – &#8377;600</td><td>One-Way &amp; Round-Trip</td><td><span class="sa-badge b-conf">Active</span></td></tr>' +
+            '<tr><td><strong>Tamil Nadu &rarr; Karnataka</strong></td><td>&#8377;300 – &#8377;500</td><td>One-Way &amp; Round-Trip</td><td><span class="sa-badge b-conf">Active</span></td></tr>' +
+            '</tbody></table></div>';
+        } else if (view === 'notifications') {
+          body += '<div class="sa-table-wrap"><table class="sa-tbl"><thead><tr><th>Channel</th><th>Provider</th><th>Scope</th><th>Status</th></tr></thead><tbody>' +
+            '<tr><td><strong>Email</strong></td><td>Resend</td><td>Customer Confirmation &amp; Admin Alert</td><td><span class="sa-badge b-conf">Configured</span></td></tr>' +
+            '<tr><td><strong>SMS</strong></td><td>TextBee</td><td>Customer &amp; Admin SMS Alerts</td><td><span class="sa-badge b-conf">Configured</span></td></tr>' +
+            '<tr><td><strong>WhatsApp</strong></td><td>WhatsApp Link / Cloud API</td><td>Booking &amp; Receipt Sharing</td><td><span class="sa-badge b-conf">Active</span></td></tr>' +
+            '</tbody></table></div>';
+        } else if (view === 'reports') {
+          body += '<p style="font-size:13px;color:#475569;margin-bottom:12px;">Export live booking and revenue records directly as CSV.</p><button class="sa-btn-y" type="button" onclick="exportBookingsCsv()">Download Bookings CSV</button>';
+        } else if (view === 'admin-users') {
+          body += '<div class="sa-table-wrap"><table class="sa-tbl"><thead><tr><th>Email</th><th>Role</th><th>Status</th></tr></thead><tbody>' +
+            '<tr><td><strong>ndtsocialhandles2026@gmail.com</strong></td><td>SUPER_ADMIN</td><td><span class="sa-badge b-conf">Active</span></td></tr>' +
+            '</tbody></table></div>';
+        } else if (view === 'roles') {
+          body += '<div class="sa-table-wrap"><table class="sa-tbl"><thead><tr><th>Role</th><th>Bookings</th><th>Fares &amp; Permits</th><th>Admin Access</th></tr></thead><tbody>' +
+            '<tr><td><strong>SUPER_ADMIN</strong></td><td>Full Access</td><td>Full Access</td><td>Full Access</td></tr>' +
+            '<tr><td><strong>BOOKING_MANAGER</strong></td><td>View &amp; Update</td><td>View Only</td><td>No</td></tr>' +
+            '<tr><td><strong>FINANCE_MANAGER</strong></td><td>View &amp; Export</td><td>View Only</td><td>No</td></tr>' +
+            '</tbody></table></div>';
+        } else {
+          body += '<p style="font-size:13px;color:#475569;">Connected to Supabase project. Use the Bookings, Vehicles, Customers, and Payments tabs for live records.</p>';
+        }
+        document.getElementById('module-card').innerHTML = body;
+      }
+
+      function renderAllBookings() {
+        var q = (document.getElementById('bk-search').value || '').toLowerCase();
+        var st = document.getElementById('bk-status').value;
+        var list = allBookings.filter(function(b) {
+          if (st !== 'ALL' && norm(b).indexOf(st.replace('_','')) === -1 && norm(b) !== st) return false;
+          if (q && (String(b.booking_ref) + ' ' + b.customer_name + ' ' + b.pickup_location + ' ' + b.drop_location).toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+        document.getElementById('all-bookings-body').innerHTML = list.length ? list.map(function(b) {
+          var s = norm(b);
+          return '<tr><td><strong>' + esc(b.booking_ref) + '</strong></td><td>' + esc(b.customer_name) + '</td><td>' + esc(b.pickup_location) + ' &rarr; ' + esc(b.drop_location || 'Local') + '</td><td>' + esc(b.departure_date) + ' ' + esc(b.pickup_time) + '</td><td>' + esc(b.vehicle_model) + '</td><td><strong>' + inr(b.total_fare) + '</strong></td><td style="color:#16a34a;">' + inr(b.paid_amount) + '</td><td><span class="sa-badge ' + badgeCls(s) + '">' + esc(s) + '</span></td><td><button class="sa-btn-o" type="button" style="padding:4px 10px;font-size:12px;" onclick="viewBooking(\'' + esc(b.booking_ref) + '\')">View</button></td></tr>';
+        }).join('') : '<tr><td colspan="9" style="color:#64748b;">No matching bookings.</td></tr>';
+      }
+
+      document.getElementById('bk-search').addEventListener('input', renderAllBookings);
+      document.getElementById('bk-status').addEventListener('change', renderAllBookings);
+
+      window.toggleDriverStatus = async function(driverId, currentStatus) {
+        var nextStatus = currentStatus === 'AVAILABLE' ? 'INACTIVE' : 'AVAILABLE';
+        var sb = window.NDTSupabase;
+        if (!sb || !sb.isConfigured()) return;
+        var client = await sb.getClient();
+        var res = await client.from('drivers').update({ status: nextStatus }).eq('id', driverId);
+        if (res.error) { alert('Error: ' + res.error.message); return; }
+        var d = allDrivers.find(function(x) { return x.id === driverId; });
+        if (d) d.status = nextStatus;
+        renderModule('drivers');
+      };
+
+      window.viewBooking = function(ref) {
+        var b = allBookings.find(function(x) { return x.booking_ref === ref; });
+        if (!b) return;
+        var curStatus = norm(b);
+        var mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(b.pickup_address || b.pickup_location || '');
+        var drvOptions = '<option value="">-- Select Registered Driver --</option>' + allDrivers.map(function(d) {
+          var sel = (b.driver_id && b.driver_id === d.id) ? ' selected' : '';
+          return '<option value="' + esc(d.id) + '"' + sel + '>' + esc(d.full_name) + ' (' + esc(d.mobile) + ' • ' + esc(d.vehicle_model) + ')</option>';
+        }).join('');
+        var driverWaUrl = '';
+        if (b.driver_mobile) {
+          var dd = String(b.driver_mobile).replace(/\D/g, '');
+          if (dd.length === 10) dd = '91' + dd;
+          var waMsg = 'Need Drop Taxi - Trip Assigned\nRef: ' + b.booking_ref + '\nCustomer: ' + b.customer_name + ' (' + b.customer_mobile + ')\nRoute: ' + b.pickup_location + ' -> ' + (b.drop_location || 'Local') + '\nDate & Time: ' + b.departure_date + ' at ' + b.pickup_time + '\nPickup Address: ' + (b.pickup_address || b.pickup_location) + '\nMap: ' + mapsUrl + '\nBalance to Collect: Rs.' + Number(b.balance_amount || 0);
+          driverWaUrl = 'https://wa.me/' + dd + '?text=' + encodeURIComponent(waMsg);
+        }
+
+        document.getElementById('sa-modal-title').textContent = 'Booking ' + b.booking_ref;
+        document.getElementById('sa-modal-body').innerHTML =
+          '<div style="display:grid;gap:10px;font-size:13px;">' +
+            '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;display:grid;gap:5px;">' +
+              '<div><strong>Customer:</strong> ' + esc(b.customer_name) + ' (' + esc(b.customer_mobile) + ')</div>' +
+              '<div><strong>Route:</strong> ' + esc(b.pickup_location) + ' &rarr; ' + esc(b.drop_location || 'Local') + '</div>' +
+              '<div><strong>Schedule:</strong> ' + esc(b.departure_date) + ' at ' + esc(b.pickup_time) + '</div>' +
+              '<div><strong>Pickup Address:</strong> ' + esc(b.pickup_address || '—') + ' <a href="' + mapsUrl + '" target="_blank" rel="noopener" style="color:#2563eb;font-weight:700;margin-left:4px;">Open Map &rarr;</a></div>' +
+              '<div><strong>Vehicle:</strong> ' + esc(b.vehicle_model) + ' (' + esc(b.seats) + ' Seats)</div>' +
+              '<div><strong>Total:</strong> ' + inr(b.total_fare) + ' | <strong>Paid:</strong> ' + inr(b.paid_amount) + ' | <strong>Balance:</strong> ' + inr(b.balance_amount) + '</div>' +
+              '<div><strong>Razorpay ID:</strong> <code>' + esc(b.razorpay_payment_id || '—') + '</code></div>' +
+            '</div>' +
+            '<div style="display:grid;gap:8px;border:1px solid #fde68a;background:#fffbeb;border-radius:12px;padding:12px;">' +
+              '<div style="font-weight:800;font-size:12px;text-transform:uppercase;color:#92400e;">Update Status &amp; Assign Driver</div>' +
+              '<label style="font-size:12px;font-weight:700;">Booking Status</label>' +
+              '<select id="sa-bk-status" class="sa-input">' +
+                '<option value="CONFIRMED"' + (curStatus === 'CONFIRMED' ? ' selected' : '') + '>CONFIRMED</option>' +
+                '<option value="IN_PROGRESS"' + (curStatus === 'IN_PROGRESS' ? ' selected' : '') + '>IN_PROGRESS</option>' +
+                '<option value="COMPLETED"' + (curStatus === 'COMPLETED' ? ' selected' : '') + '>COMPLETED</option>' +
+                '<option value="CANCELLED"' + (curStatus === 'CANCELLED' ? ' selected' : '') + '>CANCELLED</option>' +
+              '</select>' +
+              '<label style="font-size:12px;font-weight:700;">Assign Driver</label>' +
+              '<select id="sa-bk-driver" class="sa-input">' + drvOptions + '</select>' +
+              '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+                '<input id="sa-drv-name" class="sa-input" placeholder="Driver Name" value="' + esc(b.driver_name || '') + '" />' +
+                '<input id="sa-drv-mob" class="sa-input" placeholder="Driver Mobile" value="' + esc(b.driver_mobile || '') + '" />' +
+              '</div>' +
+              '<input id="sa-drv-vehno" class="sa-input" placeholder="Vehicle Reg No. (e.g. TN 01 AB 1234)" value="' + esc(b.vehicle_number || '') + '" />' +
+              '<div id="sa-bk-err" style="display:none;color:#dc2626;font-size:12px;font-weight:600;"></div>' +
+              '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">' +
+                '<button id="sa-bk-save" type="button" class="sa-btn-y" style="flex:1;">Save Changes</button>' +
+                (driverWaUrl ? '<a href="' + driverWaUrl + '" target="_blank" rel="noopener" class="sa-btn-o" style="flex:1;text-decoration:none;border-color:#16a34a;color:#15803d;">Share Location to Driver</a>' : '') +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        document.getElementById('sa-modal-bg').classList.add('open');
+
+        document.getElementById('sa-bk-driver').onchange = function() {
+          var selDrv = allDrivers.find(function(x) { return x.id === this.value; }, this);
+          if (selDrv) {
+            document.getElementById('sa-drv-name').value = selDrv.full_name || '';
+            document.getElementById('sa-drv-mob').value = selDrv.mobile || '';
+            document.getElementById('sa-drv-vehno').value = selDrv.vehicle_number || '';
+          }
+        };
+
+        document.getElementById('sa-bk-save').onclick = async function() {
+          var btn = this, errEl = document.getElementById('sa-bk-err');
+          errEl.style.display = 'none';
+          var newStatus = document.getElementById('sa-bk-status').value;
+          var drvId = document.getElementById('sa-bk-driver').value || null;
+          var drvName = document.getElementById('sa-drv-name').value.trim();
+          var drvMob = document.getElementById('sa-drv-mob').value.trim();
+          var drvVehNo = document.getElementById('sa-drv-vehno').value.trim();
+          var patch = {
+            booking_status: newStatus,
+            driver_id: drvId,
+            driver_name: drvName || null,
+            driver_mobile: drvMob || null,
+            vehicle_number: drvVehNo || null
+          };
+          if (newStatus === 'IN_PROGRESS' && !b.started_at) patch.started_at = new Date().toISOString();
+          if (newStatus === 'COMPLETED' && !b.completed_at) patch.completed_at = new Date().toISOString();
+
+          btn.disabled = true; btn.textContent = 'Saving...';
+          try {
+            var sb = window.NDTSupabase;
+            var client = await sb.getClient();
+            var res = await client.from('bookings').update(patch).eq('booking_ref', b.booking_ref);
+            if (res.error) throw res.error;
+            Object.assign(b, patch);
+            if (newStatus === 'COMPLETED' && curStatus !== 'COMPLETED') {
+              try {
+                await client.functions.invoke('send-booking-notifications', {
+                  body: {
+                    action: 'trip_completed',
+                    booking_ref: b.booking_ref,
+                    customer_name: b.customer_name,
+                    customer_mobile: b.customer_mobile,
+                    total_fare: b.total_fare,
+                    paid_amount: b.paid_amount,
+                    balance_amount: b.balance_amount
+                  }
+                });
+              } catch (eSms) { console.warn('Trip completed SMS failed:', eSms); }
+            }
+            renderDashboard();
+            if (document.getElementById('view-bookings').style.display !== 'none') renderAllBookings();
+            window.viewBooking(b.booking_ref);
+          } catch (e) {
+            errEl.textContent = 'Update failed: ' + (e.message || 'Check schema.sql migration');
+            errEl.style.display = 'block';
+            btn.disabled = false; btn.textContent = 'Save Changes';
+          }
+        };
+      };
+
+      window.openQuickModal = function(kind) {
+        if (kind === 'driver') {
+          document.getElementById('sa-modal-title').textContent = 'Add New Driver';
+          document.getElementById('sa-modal-body').innerHTML =
+            '<div style="display:grid;gap:10px;">' +
+              '<input id="nd-name" class="sa-input" placeholder="Full Name *" />' +
+              '<input id="nd-mob" class="sa-input" placeholder="Mobile Number (+91...) *" />' +
+              '<input id="nd-email" type="email" class="sa-input" placeholder="Driver Login Email (from Supabase Auth)" />' +
+              '<input id="nd-uid" class="sa-input" placeholder="Supabase Auth User ID (optional, for /driver/ login)" />' +
+              '<select id="nd-veh" class="sa-input">' + FLEET.map(function(f) { return '<option value="' + esc(f.model) + '">' + esc(f.model) + ' (' + f.seats + ' Seats)</option>'; }).join('') + '</select>' +
+              '<input id="nd-reg" class="sa-input" placeholder="Vehicle Reg No. (e.g. TN 01 AB 1234)" />' +
+              '<div style="font-size:11.5px;color:#64748b;line-height:1.4;">Admin-only onboarding: Create the driver login in <strong>Supabase &rarr; Auth &rarr; Users</strong>, then paste their User ID above to enable <code>/driver/</code> access.</div>' +
+              '<div id="nd-err" style="display:none;color:#dc2626;font-size:12px;font-weight:600;"></div>' +
+              '<button id="nd-save" type="button" class="sa-btn-y">Save Driver</button>' +
+            '</div>';
+          document.getElementById('sa-modal-bg').classList.add('open');
+          document.getElementById('nd-save').onclick = async function() {
+            var btn = this, errEl = document.getElementById('nd-err');
+            var nm = document.getElementById('nd-name').value.trim();
+            var mb = document.getElementById('nd-mob').value.trim();
+            var em = document.getElementById('nd-email').value.trim();
+            var uid = document.getElementById('nd-uid').value.trim();
+            var vh = document.getElementById('nd-veh').value;
+            var rg = document.getElementById('nd-reg').value.trim();
+            if (!nm || !mb) { errEl.textContent = 'Name and mobile number are required.'; errEl.style.display = 'block'; return; }
+            errEl.style.display = 'none'; btn.disabled = true; btn.textContent = 'Saving...';
+            try {
+              var client = await window.NDTSupabase.getClient();
+              var payload = { full_name: nm, mobile: mb, email: em || null, vehicle_model: vh, vehicle_number: rg, status: 'AVAILABLE' };
+              if (uid) payload.user_id = uid;
+              var res = await client.from('drivers').insert(payload).select().single();
+              if (res.error) throw res.error;
+              if (res.data) allDrivers.unshift(res.data);
+              document.getElementById('drv-count').textContent = allDrivers.length;
+              document.getElementById('sa-modal-bg').classList.remove('open');
+              switchView('drivers');
+            } catch (e) {
+              errEl.textContent = 'Could not save driver: ' + (e.message || 'Run Phase 1 SQL in schema.sql');
+              errEl.style.display = 'block'; btn.disabled = false; btn.textContent = 'Save Driver';
+            }
+          };
+          return;
+        }
+        document.getElementById('sa-modal-title').textContent = 'Quick Action: ' + kind.toUpperCase();
+        document.getElementById('sa-modal-body').innerHTML = '<p style="font-size:13px;color:#475569;">Use the booking engine at <a href="/" target="_blank">needdroptaxi.com</a> to create a live booking, or manage records directly in Supabase.</p>';
+        document.getElementById('sa-modal-bg').classList.add('open');
+      };
+
+      document.getElementById('sa-modal-close').addEventListener('click', function() { document.getElementById('sa-modal-bg').classList.remove('open'); });
+
+      window.exportBookingsCsv = function() {
+        var rows = [['Booking Ref','Customer','Mobile','Pickup','Drop','Date','Vehicle','Total Fare','Paid','Status']];
+        allBookings.forEach(function(b) {
+          rows.push([b.booking_ref, b.customer_name, b.customer_mobile, b.pickup_location, b.drop_location || '', b.departure_date, b.vehicle_model, b.total_fare, b.paid_amount, b.booking_status]);
+        });
+        var csv = rows.map(function(r) { return r.map(function(v) { return '"' + String(v || '').replace(/"/g,'""') + '"'; }).join(','); }).join('\n');
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+        a.download = 'needdroptaxi-bookings.csv';
+        a.click();
+      };
+
+      function renderDashboard() {
+        var total = allBookings.length;
+        var conf = 0, prog = 0, comp = 0, canc = 0;
+        var totFare = 0, totPaid = 0, totBal = 0;
+        var routeMap = {}, custSet = {};
+
+        allBookings.forEach(function(b) {
+          var s = norm(b);
+          if (s.indexOf('CANCEL') !== -1) canc++;
+          else if (s.indexOf('COMPLET') !== -1) comp++;
+          else if (s.indexOf('PROG') !== -1 || s.indexOf('START') !== -1) prog++;
+          else conf++;
+
+          totFare += Number(b.total_fare || 0);
+          totPaid += Number(b.paid_amount || 0);
+          totBal += Number(b.balance_amount || 0);
+          if (b.customer_email || b.customer_mobile) custSet[b.customer_email || b.customer_mobile] = true;
+          var rKey = (b.pickup_location || 'Chennai') + ' → ' + (b.drop_location || 'Local');
+          routeMap[rKey] = (routeMap[rKey] || 0) + 1;
+        });
+
+        document.getElementById('kpi-total').textContent = total;
+        document.getElementById('kpi-conf').textContent = conf;
+        document.getElementById('kpi-prog').textContent = prog;
+        document.getElementById('kpi-comp').textContent = comp;
+        document.getElementById('kpi-canc').textContent = canc;
+        document.getElementById('act-trips').textContent = conf + prog;
+        document.getElementById('sys-custs').textContent = Object.keys(custSet).length;
+        document.getElementById('rev-total').innerHTML = inr(totFare);
+        document.getElementById('rev-adv').innerHTML = inr(totPaid);
+        document.getElementById('rev-bal').innerHTML = inr(totBal);
+        document.getElementById('rev-fare').innerHTML = inr(totFare);
+        document.getElementById('sys-rev').innerHTML = inr(totFare);
+
+        document.getElementById('recent-bookings-body').innerHTML = allBookings.slice(0, 5).map(function(b) {
+          var s = norm(b);
+          return '<tr><td><strong>' + esc(b.booking_ref) + '</strong></td><td>' + esc(b.customer_name) + '</td><td>' + esc(b.pickup_location) + ' &rarr; ' + esc(b.drop_location || 'Local') + '</td><td>' + esc(b.departure_date) + '</td><td><strong>' + inr(b.total_fare) + '</strong></td><td><span class="sa-badge ' + badgeCls(s) + '">' + esc(s) + '</span></td></tr>';
+        }).join('') || '<tr><td colspan="6" style="color:#64748b;">No bookings yet.</td></tr>';
+
+        var topRoutes = Object.entries(routeMap).sort(function(a,b) { return b[1] - a[1]; }).slice(0, 5);
+        document.getElementById('top-routes-list').innerHTML = topRoutes.length ? topRoutes.map(function(r) {
+          return '<div style="display:flex;justify-content:space-between;align-items:center;"><span>' + esc(r[0]) + '</span><strong>' + r[1] + '</strong></div>';
+        }).join('') : '<div style="color:#64748b;">No route data yet.</div>';
+
+        // Charts
+        if (window.Chart) {
+          if (distChart) distChart.destroy();
+          distChart = new Chart(document.getElementById('chart-dist'), {
+            type: 'doughnut',
+            data: {
+              labels: ['Confirmed', 'In Progress', 'Completed', 'Cancelled'],
+              datasets: [{ data: [conf, prog, comp, canc], backgroundColor: ['#16a34a', '#2563eb', '#7c3aed', '#dc2626'], borderWidth: 0 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, cutout: '68%', plugins: { legend: { position: 'right' } } }
+          });
+
+          if (trendsChart) trendsChart.destroy();
+          var dayMap = {};
+          allBookings.forEach(function(b) {
+            var d = (b.departure_date || b.created_at || '').slice(0, 10);
+            if (!d) return;
+            if (!dayMap[d]) dayMap[d] = { count: 0, rev: 0 };
+            dayMap[d].count++;
+            dayMap[d].rev += Number(b.total_fare || 0);
+          });
+          var days = Object.keys(dayMap).sort().slice(-10);
+          trendsChart = new Chart(document.getElementById('chart-trends'), {
+            type: 'bar',
+            data: {
+              labels: days,
+              datasets: [
+                { label: 'Bookings', data: days.map(function(d) { return dayMap[d].count; }), backgroundColor: '#FFC800', borderRadius: 6, yAxisID: 'y' },
+                { label: 'Revenue (₹)', data: days.map(function(d) { return dayMap[d].rev; }), type: 'line', borderColor: '#111827', tension: 0.35, yAxisID: 'y1' }
+              ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true }, y1: { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false } } } }
+          });
+        }
+      }
+
+      var authBtn = document.getElementById('sa-logout');
+      window.openAdminLogin = function() {
+        document.getElementById('sa-modal-title').textContent = 'Super Admin Sign In';
+        document.getElementById('sa-modal-body').innerHTML =
+          '<div style="display:grid;gap:10px;">' +
+          '<input id="sa-li-email" type="email" class="sa-input" placeholder="Admin Email" value="ndtsocialhandles2026@gmail.com" />' +
+          '<input id="sa-li-pass" type="password" class="sa-input" placeholder="Password" />' +
+          '<div id="sa-li-err" style="display:none;color:#dc2626;font-size:12px;font-weight:600;"></div>' +
+          '<button id="sa-li-btn" type="button" class="sa-btn-y">Sign In</button>' +
+          '</div>';
+        document.getElementById('sa-modal-bg').classList.add('open');
+        document.getElementById('sa-li-btn').onclick = async function() {
+          var em = document.getElementById('sa-li-email').value.trim();
+          var pw = document.getElementById('sa-li-pass').value;
+          var errEl = document.getElementById('sa-li-err');
+          errEl.style.display = 'none';
+          this.disabled = true; this.textContent = 'Signing in...';
+          try {
+            var r = await window.NDTSupabase.signIn({ email: em, password: pw });
+            if (r && r.ok) {
+              document.getElementById('sa-modal-bg').classList.remove('open');
+              boot();
+            } else {
+              errEl.textContent = (r && r.error) || 'Sign in failed';
+              errEl.style.display = 'block';
+              this.disabled = false; this.textContent = 'Sign In';
+            }
+          } catch (e) {
+            errEl.textContent = e.message || 'Sign in error';
+            errEl.style.display = 'block';
+            this.disabled = false; this.textContent = 'Sign In';
+          }
+        };
+      };
+      authBtn.addEventListener('click', async function() {
+        if (authBtn.textContent.trim() === 'Sign In') {
+          window.openAdminLogin();
+          return;
+        }
+        try { if (window.NDTSupabase) await window.NDTSupabase.signOut(); } catch(e) {}
+        Object.keys(localStorage).forEach(function(k) { if (k.indexOf('sb-') === 0 || k.indexOf('ndt_') === 0) localStorage.removeItem(k); });
+        window.location.href = '/login/?redirect=' + encodeURIComponent('/super-admin/');
+      });
+
+      async function boot() {
+        var sb = window.NDTSupabase;
+        if (!sb) {
+          document.getElementById('sa-admin-email').textContent = 'Not signed in';
+          authBtn.textContent = 'Sign In';
+          return;
+        }
+        var user = null;
+        try {
+          if (sb.isConfigured()) {
+            var c = await sb.getClient();
+            var sess = await c.auth.getSession();
+            user = (sess && sess.data && sess.data.session && sess.data.session.user) || null;
+          }
+          if (!user) user = await sb.getCurrentUser();
+          if (!user) {
+            try {
+              var rawSb = localStorage.getItem('sb-phiacghehrvycwsqftlj-auth-token');
+              if (rawSb) {
+                var parsedSb = JSON.parse(rawSb);
+                user = (parsedSb && parsedSb.user) || (parsedSb && parsedSb.currentSession && parsedSb.currentSession.user) || null;
+              }
+            } catch (e2) {}
+          }
+        } catch (e) { console.error('Auth check error:', e); }
+
+        if (!user) {
+          document.getElementById('sa-admin-email').textContent = 'Not signed in';
+          authBtn.textContent = 'Sign In';
+          document.getElementById('recent-bookings-body').innerHTML = '<tr><td colspan="6" style="padding:20px;text-align:center;">Please <a href="/login/?redirect=%2Fsuper-admin%2F" style="color:#b45309;font-weight:700;text-decoration:underline;">sign in</a> to load live bookings.</td></tr>';
+          return;
+        }
+        document.getElementById('sa-admin-email').textContent = user.email || 'Admin';
+        authBtn.textContent = 'Sign Out';
+
+        if (sb.isConfigured()) {
+          var client = await sb.getClient();
+          var res = await client.from('bookings').select('*').order('created_at', { ascending: false }).limit(200);
+          if (!res.error && Array.isArray(res.data)) {
+            allBookings = res.data;
+          } else {
+            console.error('Admin bookings query error:', res.error);
+            if (res.error) {
+              document.getElementById('recent-bookings-body').innerHTML = '<tr><td colspan="6" style="color:#dc2626;padding:16px;">Supabase query error: ' + esc(res.error.message || JSON.stringify(res.error)) + '</td></tr>';
+              return;
+            }
+            var local = await sb.getMyBookings();
+            allBookings = local.bookings || [];
+          }
+          try {
+            var dRes = await client.from('drivers').select('*').order('created_at', { ascending: false });
+            if (!dRes.error && Array.isArray(dRes.data)) {
+              allDrivers = dRes.data;
+              document.getElementById('drv-count').textContent = allDrivers.length;
+            }
+          } catch (eDrv) {}
+        } else {
+          var local2 = await sb.getMyBookings();
+          allBookings = local2.bookings || [];
+        }
+        renderDashboard();
+      }
+
+      window.addEventListener('DOMContentLoaded', boot);
+    })();
+  </script>
+</body>
+</html>
