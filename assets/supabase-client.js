@@ -326,11 +326,17 @@
         var client = await getClient();
         var insertRow = Object.assign({}, record);
         delete insertRow.created_at;
-        var insRes = await client.from('bookings').insert(insertRow);
-        if (insRes.error) {
-          dbError = insRes.error.message;
+        var insRes = await client.from('bookings').insert(insertRow).select('id').single();
+        if (insRes.error || !insRes.data) {
+          dbError = (insRes.error && insRes.error.message) || 'Booking insert failed';
+          console.error('Booking failed:', insRes.error);
         } else {
           dbSaved = true;
+          // Supabase confirmed the booking was saved.
+          global.dataLayer = global.dataLayer || [];
+          global.dataLayer.push({
+            event: 'booking_success',
+          });
         }
 
         // Invoke Supabase Edge Function to send Customer Email + WhatsApp & Admin Email + SMS + WhatsApp
